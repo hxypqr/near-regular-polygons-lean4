@@ -6,7 +6,7 @@ A Lean 4 formalization in progress, based on Xiyu Hu, [We Can Hear the Shape of 
 
 Start with [CheckMain.lean](CheckMain.lean) to see the quantifiers, including the arbitrary convex competitor, without expanding project definitions. Lean checks all ten examples directly against the imported results.
 
-Start with [HeatSpectrumTheorem](Polygon/HeatSpectrumTheorem.lean) for the unconditional results at low orders and [HeatSpectrumDisks](Polygon/HeatSpectrumDisks.lean) for the conditional result at high orders. The reference has unit side length. The first domain is a convex n-gon close to that reference modulo rigid motions. The second domain can be **any planar convex body**, with no closeness assumption for the positive results.
+Start with [HeatSpectrumTheorem](Polygon/HeatSpectrumTheorem.lean) for the unconditional results at low orders and [HeatSpectrumSupport](Polygon/HeatSpectrumSupport.lean) for the conditional result at high orders. The reference has unit side length. The first domain is a convex n-gon close to that reference modulo rigid motions. The second domain can be **any planar convex body**, with no closeness assumption for the positive results.
 
 | Order | Unconditional theorem | Sufficient distinct heat times | Exact positive stability range |
 | --- | --- | --- | --- |
@@ -19,7 +19,22 @@ Start with [HeatSpectrumTheorem](Polygon/HeatSpectrumTheorem.lean) for the uncon
 
 **Orders n ≥ 5 remain conditional.** [rank_complete](Polygon/HeatSpectrumTheorem.lean) gives the full conclusion with 4n times and α = 1/n from `RankInput`. [block_complete](Polygon/HeatSpectrumBlocks.lean) gives a sufficient pair of spatial estimates for that rank. The theorem for the exactly regular reference is unconditional at every order.
 
-### The local wave calculation
+### Measured local trace and the remaining geometric question
+
+[general_measured and hexagon_measured](Polygon/OrbitUnfoldMeasured.lean) construct the cutoffs, mesh and real coefficients for the general marked experiments and the twelve hexagon trials. For each fixed shape direction x the measured, unscaled complex wave sum has the expansion
+
+    h^(r/2 - 1) • evaluate (tone B C (s • x)) U.realWeights
+      + O_x(h^(r/2 - 3/4)),   0 ≤ s ≤ 1, h → 0+.
+
+The spectral sum is defined in [OrbitHexWaveGeneral](Polygon/OrbitHexWaveGeneral.lean). Its coefficients are [explicit finite signed sums](Polygon/OrbitStageAll.lean) of spatial integrals. Neither result assumes a disk cover, equality to the expected period weights or a wave remainder. In particular the error is smaller than the displayed scale by a factor of h^(1/4). The expansion alone gives no nonvanishing or rank assertion.
+
+[Polygon.support_complete](Polygon/HeatSpectrumSupport.lean) constructs tracked scans and proves the inverse conclusion conditional on a support test for the reference polygon. [Polygon.hits_complete](Polygon/HeatSpectrumHits.lean) allows the test on a suitably chosen scan instead. Open [Scan.Hits](Polygon/OrbitUnfoldHits.lean) and [Registry.Cluster](Polygon/OrbitUnfoldStitch.lean) for the exact missing geometry. For each active axial gate, identify one cyclic class with the right weight and first variation. Each representative must hit the gate on a set of positive measure, with almost every hit within 2d of a common hit modulo the period. All other representatives must miss it almost everywhere. The hexagon uses singleton classes. The project proves the local motion law, the comparison of amplitudes, the periodic integral formula and the cardinality of the marked classes. It does not yet prove this support test.
+
+**Normalization.** The full sum over image choices on full disks carries a factor of 2 to the power minus the number of side cuts. Separately, the exhaustive marked list repeats an oriented physical cycle r times the product of its arm stabilizer sizes. [Mark.card](Polygon/OrbitDensityMark.lean) and [Mark.invariant](Polygon/OrbitDensityMarkSum.lean) justify grouping. The scaled route divides by this positive multiplicity before using [ScaledData.generation](Polygon/OrbitDensityScaledData.lean). The 48-entry hexagon table fixes its starting label and lists distinct directed placements.
+
+### Earlier local tests
+
+The older sufficient tests below remain available. For exhaustive marked lists the scaled route above is the intended one. An unscaled comparison with one entire period per marking would require a separate justification.
 
 [Polygon.disk_complete](Polygon/HeatSpectrumDisks.lean) uses `HexDiskCover` at six and `Arms.DiskData` otherwise for n ≥ 5. Both hypotheses ask for **local constructions on a common mesh**. The intermediate [core_complete](Polygon/HeatSpectrumCore.lean) uses a comparison for the selected physical words. See [OrbitSeamCriteria](Polygon/OrbitSeamCriteria.lean) for how the local tests imply that comparison.
 
@@ -31,7 +46,7 @@ Start with [HeatSpectrumTheorem](Polygon/HeatSpectrumTheorem.lean) for the uncon
 | Physical clock closure, translated masks and a full period of origin weight | [Closing samples](Polygon/OrbitSeamClock.lean), [periodic weights](Polygon/OrbitAxisPartitionClock.lean) |
 | Local comparison from a pointwise decomposition, or a finite-difference test away from reference passages | [Matching.compare](Polygon/OrbitSeamLocal.lean), [OffAxis.rate](Polygon/OrbitSeamEmpty.lean) |
 
-**What remains.** For the actual families construct those simultaneous covers. In the strict case match the physical fields to the reflected disk fields and prove that their principal amplitudes induce the required partition on every axis. For other retained words without passages, establish the finite-difference test or another sufficient decay estimate, particularly at geometric continuations. The theorem does not assert that the tests can always be met. The audit prints their fields.
+The disk formulation requires a simultaneous cover. The measured-trace proof above bypasses this requirement and keeps the computed spatial weights until the final support comparison.
 
 The earlier block route has the following inputs.
 

@@ -25,7 +25,17 @@ def main : IO Unit := do
         throw (IO.userError s!"Unexpected declaration {key} (unsafe {decl.isUnsafe}, partial {decl.isPartial}, axiom {decl.isAxiom})")
       pending := pending.insert key decl
   let goal := `Polygon.inverse_problem
-  for endpoint in #[goal, `Polygon.low_complete, `Polygon.triangle_exact_range,
+  for endpoint in #[goal, `Polygon.support_complete, `Polygon.hexagon_support_complete,
+      `Polygon.hits_complete,
+      `Polygon.hexagon_hits_complete,
+      `Polygon.time_complete,
+      `Polygon.hexagon_time_complete,
+      `Polygon.mass_complete,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.general_measured,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.hexagon_measured,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.tracked_general,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.tracked_hex,
+      `Polygon.low_complete, `Polygon.triangle_exact_range,
       `Polygon.square_exact_range, `Polygon.joint_corner_counterexample,
       `Polygon.rank_complete, `Polygon.hexagon_complete, `Polygon.spatial_complete,
       `Polygon.block_complete, `Polygon.hexagon_block_complete,

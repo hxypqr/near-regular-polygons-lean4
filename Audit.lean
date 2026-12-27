@@ -2825,3 +2825,69 @@ import Polygon
 #print axioms Polygon.hexagon_core_complete
 #print axioms Polygon.disk_complete
 #print axioms Polygon.hexagon_disk_complete
+
+-- Measured coefficients and the remaining support question.
+#check Polygon.support_complete
+#check Polygon.hexagon_support_complete
+#print Polygon.Transfer.NormalForm.Sectors.Unfold.HexSupport
+#print Polygon.Transfer.Shear.Core.Arms.SupportData
+#check Polygon.hits_complete
+#check Polygon.hexagon_hits_complete
+#check Polygon.time_complete
+#check Polygon.hexagon_time_complete
+#check Polygon.mass_complete
+#check Polygon.Transfer.NormalForm.Sectors.Unfold.general_measured
+#check Polygon.Transfer.NormalForm.Sectors.Unfold.hexagon_measured
+#check Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.measured
+#check Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.general
+#check Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hex
+#check Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.tracked_general
+#check Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.tracked_hex
+#check Polygon.Transfer.Shear.Mark.card
+#check Polygon.Transfer.Shear.Mark.invariant
+#print Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.realWeights
+#print Polygon.Transfer.NormalForm.Sectors.Unfold.Complete.weights
+#print Polygon.Transfer.NormalForm.Sectors.Unfold.Complete.localWeights
+#print Polygon.Transfer.NormalForm.Sectors.Unfold.vector
+#print Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.Hits
+#print Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.Cluster
+#print Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.Timed
+#print Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.Times
+#print Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.Reads
+#print Polygon.Transfer.NormalForm.Sectors.Unfold.HexHits
+#print Polygon.Transfer.Shear.Core.Arms.HitData
+#print Polygon.Transfer.Shear.Mark.Cyclic
+#print Polygon.Transfer.Shear.Mark.multiplicity
+#print axioms Polygon.hits_complete
+#print axioms Polygon.hexagon_hits_complete
+#print axioms Polygon.time_complete
+#print axioms Polygon.hexagon_time_complete
+#print axioms Polygon.mass_complete
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.general_measured
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.hexagon_measured
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.measured
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.general
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hex
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.tracked_general
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.tracked_hex
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Clock.index_eq
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Clock.local_mass
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.balance
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.marked
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.expansion
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Mass.transfer
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.rapid
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.physical_timed
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hex_timed
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.register
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.stitch
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.integral
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.Seed.Certified.profile
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.varying_rate
+#print axioms Polygon.Transfer.NormalForm.Sectors.Stage.timeline
+#print axioms Polygon.Transfer.Shear.Mark.card
+#print axioms Polygon.Transfer.Shear.Mark.invariant
+#print axioms Polygon.Transfer.Shear.Mark.multiplicity_pos
+#print axioms Polygon.Transfer.Shear.Core.Arms.ScaledData.generation
+#print axioms Polygon.support_complete
+#print axioms Polygon.hexagon_support_complete

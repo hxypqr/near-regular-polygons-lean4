@@ -2,7 +2,33 @@
 
 The target is the inverse spectral problem for an n-gon near the unit-side regular n-gon, n ≥ 3, among arbitrary planar convex bodies. The project proves a conditional implication and independent unconditional theorems. Hypotheses in the Lean statements still require constructions for actual polygons.
 
-## Local tests with physical samples
+## From the measured spectrum to a support question
+
+The current high-order entry point is [support_complete](Polygon/HeatSpectrumSupport.lean). Its proof constructs the scans, including simultaneous chart estimates. [hits_complete](Polygon/HeatSpectrumHits.lean) is an intermediate theorem which also allows a custom choice of scans. The exact residual conditions are printed in the audit.
+
+| Part of the argument | Lean implementation |
+| --- | --- |
+| Choose a sufficiently small subdivision, physical sampling curves and a common spatial tolerance | [Tracked scans](Polygon/OrbitUnfoldTracked.lean), [stable charts](Polygon/OrbitStageStable.lean) |
+| Control words with moving parameters, including a geometric continuation | [Varying rate](Polygon/OrbitEscapeVary.lean), [classification](Polygon/OrbitStageChoice.lean) |
+| Sum all moving image labels before unfolding over full disks | [Walls](Polygon/OrbitUnfoldWalls.lean), [change of variables](Polygon/OrbitUnfoldMass.lean), [full expansion](Polygon/OrbitUnfoldTrace.lean) |
+| Eliminate mismatched full velocities and evaluate aligned profiles | [Nonstationary estimate](Polygon/OrbitEscapeRapid.lean), [aligned profile](Polygon/OrbitDensityProfile.lean) |
+| Express the measured wave sum by explicit real coefficients | [Experiments](Polygon/OrbitUnfoldMeasured.lean), [all contributing words](Polygon/OrbitStageAll.lean), [individual vector](Polygon/OrbitUnfoldVector.lean) |
+| Identify the common folded axis and its weight, including both wall variables and image labels | [Local mass](Polygon/OrbitEscapeClockVector.lean), [phase index](Polygon/OrbitEscapeClockIndex.lean) |
+| Follow a supported sample through the window and identify the signed time difference for two nearby hits | [Full interval](Polygon/OrbitStageTimeline.lean), [signed displacement](Polygon/OrbitStageSigned.lean), [time law](Polygon/OrbitStageTimed.lean) |
+| Pass from one cluster to the integral on a period, and group equal first variations | [Stitch](Polygon/OrbitUnfoldStitch.lean), [period integral](Polygon/OrbitUnfoldRegistry.lean), [grouping](Polygon/OrbitUnfoldPool.lean) |
+| Count markings and remove their common factor separately at each experiment | [Marked class](Polygon/OrbitDensityMark.lean), [invariance](Polygon/OrbitDensityMarkSum.lean), [scaled observations](Polygon/OrbitDensityScaledData.lean) |
+
+### The outstanding geometry
+
+Fix a retained word with an aligned development. Let g be the product of the gates on its physical folded axis. For catalogue entry j, let f_j be the corresponding spatial product on its sampled polygonal path, parametrized by time in [0,L]. Neither product contains a frequency variable.
+
+* If g is identically zero, [Scan.register](Polygon/OrbitUnfoldHits.lean) needs no incidence input.
+* Otherwise one must exhibit a class matching the first variation and diffraction weight. For each entry of this class one needs a set of positive measure of nonzero times t such that almost every nonzero time s is within 2d of t modulo L. Here d is the chosen local radius. Entries outside the class must give zero almost everywhere. Use Mark.Cyclic in the exhaustive list and equality in the 48-entry physical hexagon table.
+* The known short-time law compares f_j(s) and g(b) on the full interval of offsets |b| ≤ d about each hit. It does not, on its own, exclude another hit a long time later. A geometric proof should connect the sampled paths to the ordered visits to the vertices. Distinct successive arm lengths would identify the visit, fixing the time origin modulo L. The manuscript discusses a refinement by compactness. A proof that needs smaller rectangles can target the existential version, HitData and HexHits, rather than the universal support test.
+
+The inverse conclusion remains conditional for n ≥ 5. The earlier disk and moving-symbol tests below are separate sufficient routes. Statements asking for one full period per marking need further justification for the exhaustive lists. The scaled route above uses the reciprocal of the common multiplicity.
+
+## Earlier local tests with physical samples
 
 [The disk criterion](Polygon/HeatSpectrumDisks.lean) goes through [core_complete](Polygon/HeatSpectrumCore.lean). Follow [PhysicalDiskCover and HexDiskCover](Polygon/OrbitSeamCriteria.lean) for the order of the choices. First choose a time subdivision, then the clearance at the tips. The spatial tolerance can depend on both. A single `Tuned` mesh, pair of bands and collection of physical samples must work for all directions. [PhysicalSamples.CoreSymbols.missing](Polygon/OrbitAbsentFamilySymbols.lean) and [HexSamples.CoreSymbols.missing](Polygon/OrbitAbsentSymbols.lean) recover discarded coefficients using the comparisons for relevant words. In particular the statements do not discard a word merely because a separate estimate makes its trace small.
 
@@ -14,7 +40,7 @@ The target is the inverse spectral problem for an n-gon near the unit-side regul
 * [Mobile.open_masks](Polygon/OrbitAxisPartitionClock.lean) constructs subordinate masks given a labelled open cover. The sum is a wrapped weight of period integral equal to the physical origin integral. A hard interval cutoff could have jumps at the ends. [PhysicalSamples.closed_clock and HexSamples.closed_clock](Polygon/OrbitSeamClock.lean) prove that the samples at both ends agree.
 * [Mobile.Matching.compare](Polygon/OrbitSeamLocal.lean) derives the trace bound with exponent r/2 − 3/4 and the reference coefficient from a pointwise assembly and its values along the axes. [Mobile.OffAxis.rate](Polygon/OrbitSeamEmpty.lean) instead works directly on the original moving field. The latter test requires integrability of intermediate translates and a pointwise majorant after finite differences.
 
-### Open construction
+### Construction needed on the disk route
 
 For every relevant word in the two families, produce one of the tests in [OrbitSeamCriteria](Polygon/OrbitSeamCriteria.lean). The chart test requires a common reference with the support and strictness properties of `WindowData`, the almost-everywhere field identity in `Seam.Assembly`, and the mask and axis identities in `Mobile.Matching`. Constructing masks on a given cover alone does not identify them with the physical symbol. The other test applies only when no reference passage is present. Its majorant for the actual field has yet to be constructed in general. In particular, smooth strict formulas do not cover a geometric tip continuation. These are sufficient tests. A valid proof may use a different decomposition. The dependency check distinguishes lemmas used in the main implication from independent tools.
 
@@ -29,7 +55,7 @@ The endpoint [mobile_complete](Polygon/HeatSpectrumMobile.lean) has the same con
 
 For the hexagon, [hexagon_registered_trace](Polygon/OrbitMobilePhysical.lean) realizes all twelve trials with one moving mesh and a common band for the 48 paths of each trial. It proves a bound on the difference between the original residual and the retained residual, without assuming either is small. [HexSamples.no_origin](Polygon/OrbitMobilePhysical.lean) excludes words with no interior passage from the reference amount.
 
-**Open construction.** In the physical families construct the local cover. For each surviving word after trimming, match the product of propagators to a finite sum of physical oscillatory integrals with a uniform residual bound, keep the schedule and labels, and identify the sum of the reference coefficients with the explicit masked density. The physical core route above recovers discarded coefficients once its local comparisons are supplied. The new centers allow ordinary side seams. The excess test on the coarse cells is now independent of all angular tests and of the deformation direction. A word that cannot be excluded by the geometric criteria remains in the local comparison. None of these hypotheses can be inferred from an empty list of extra axioms in a conditional theorem.
+**Construction needed on the moving-symbol route.** In the physical families construct the local cover. For each surviving word after trimming, match the product of propagators to a finite sum of physical oscillatory integrals with a uniform residual bound, keep the schedule and labels, and identify the sum of the reference coefficients with the explicit masked density. The physical core route above recovers discarded coefficients once its local comparisons are supplied. The new centers allow ordinary side seams. The excess test on the coarse cells is now independent of all angular tests and of the deformation direction. A word that cannot be excluded by the geometric criteria remains in the local comparison. None of these hypotheses can be inferred from an empty list of extra axioms in a conditional theorem.
 
 The alternative [LocalCover](Polygon/OrbitMobileCover.lean) works at the level of the whole expanded sum. Its aggregate error and coefficient conditions are stronger analytic inputs than the per-chart stationary phase calculation alone. The [integer itinerary check](checks/hexagon_itineraries.py) is a separate computational check of the physical words in Section 7.
 

@@ -15,7 +15,14 @@ Unconditional low-order results and auxiliary estimates within their stated doma
   Polygon.triangle_exact_range
   Polygon.square_exact_range
   Polygon.joint_corner_counterexample (obstruction at every order)
+  Polygon.Transfer.NormalForm.Sectors.Unfold.general_measured (general experiment inputs)
+  Polygon.Transfer.NormalForm.Sectors.Unfold.hexagon_measured (all twelve trials)
 Conditional high-order reductions
+  Polygon.support_complete  requires HexSupport at six, Arms.SupportData otherwise
+  Polygon.hits_complete     permits a choice of tracked scans satisfying Scan.Hits
+  Polygon.time_complete     sufficient alternative using full period translations
+  Polygon.mass_complete     sufficient alternative using spatial mass equalities
+  The earlier unscaled disk route does not prove the support tests.
   Polygon.disk_complete      needs HexDiskCover at six and Arms.DiskData otherwise
   Polygon.hexagon_disk_complete needs HexDiskCover
   Polygon.core_complete      needs HexCoreSymbols at six and Arms.CoreData otherwise
@@ -39,12 +46,12 @@ mathlib 520045ab14e26149ee970e2e617ca04b09bde5d6
 Local build used a path override for the cached checkout of the pinned mathlib.
 The repository uses a portable manifest. Cache and build products are excluded.
 
-Build passed for 3287 project modules including Polygon.
+Build passed for 3439 project modules including Polygon.
 CheckMain.lean passed for the ten directly quantified examples.
-Audit passed for 2362 selected theorem statements.
+Audit passed for 2395 selected theorem statements.
 Axiom dependency union = propext, Classical.choice, Quot.sound
 Kernel replay into a mathlib-only environment passed.
-39765 logical declarations were checked. 69 generated executable
+41163 logical declarations were checked. 70 generated executable
 recursion helpers were omitted by Replay.lean.
 
 Independent Python check of the six hexagon blocks passed.
@@ -1135,7 +1142,382 @@ constructor:
               ∀ᵐ (v : E), ‖Polygon.Transfer.NormalForm.Sectors.Drift.residue b u f N v‖ ≤ bound v * h ^ q) :
     Polygon.Transfer.NormalForm.Sectors.Drift.Patch E q
 
+Measured wave coefficients, support test and marked multiplicity
+Polygon.support_complete {n : ℕ} {R : Polygon.Body} {b : ℝ} [NeZero n] (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (hb : 0 < b) (hw : ∀ (e : n = 6), Polygon.Transfer.NormalForm.Sectors.Unfold.HexSupport ⋯ ⋯)
+  (hg : ∀ (h₅ : 5 ≤ n) (h₆ : n ≠ 6), Polygon.Transfer.Shear.Core.Arms.SupportData h₅ h₆ ⋯ hn hR) :
+  Polygon.InverseConclusions n R (4 * n) b
+Polygon.hexagon_support_complete {R : Polygon.Body} {b : ℝ} (hR : Polygon.Regular 6 R) (hb : 0 < b)
+  (h : Polygon.Transfer.NormalForm.Sectors.Unfold.HexSupport ⋯ hR) : Polygon.InverseConclusions 6 R 24 b
+def Polygon.Transfer.NormalForm.Sectors.Unfold.HexSupport : {R : Polygon.Body} → 3 ≤ 6 → Polygon.Regular 6 R → Prop :=
+fun {R} hn hR =>
+  ∀ (j : Fin 12) (U : Polygon.Transfer.NormalForm.Sectors.Unfold.Scan hn hR (Polygon.Hexagon.Physical.family ⋯))
+    (A : Polygon.Transfer.NormalForm.Sectors.HexSamples U.Q U.radius U.grid.clock),
+    A.FineClock → Polygon.Transfer.NormalForm.Sectors.Stage.HexTracked A → U.Hits A.ordered (A.origins U.grid.Y ⋯) Eq
+def Polygon.Transfer.Shear.Core.Arms.SupportData : {n : ℕ} →
+  [inst : NeZero n] →
+    {K : Polygon.Body} →
+      {W : Bool → Polygon.OrbitMark.Closing.Word ↥(Polygon.OrbitMark.space n)} →
+        5 ≤ n →
+          n ≠ 6 →
+            (∀ (c : Bool), Polygon.Transfer.Shear.Core.Arms.Realized c (W c)) → 3 ≤ n → Polygon.Regular n K → Prop :=
+fun {n} [NeZero n] {K} {W} h₅ h₆ H hn hK =>
+  ∀ (d : ℕ),
+    0 < d →
+      d ≤ n →
+        ∀ (T : Polygon.Transfer.Shear.Core.Layout n (4 * (d * n) + 3)),
+          T.chord = Polygon.Transfer.Shear.Core.chordAt n d →
+            (T.start = fun x => 0) →
+              ∀
+                (S :
+                  Polygon.Transfer.Shear.Selection n (Polygon.Transfer.Shear.Axis.canonical h₅).available
+                    (Fin (4 * (d * n) + 3))),
+                S.F = Polygon.Transfer.Shear.Core.Arms.labels h₅ h₆ hK H T →
+                  ∀ {k : ℕ} (O : Fin k → Polygon.Transfer.Shear.Order n (4 * (d * n) + 3) (Fin (4 * (d * n) + 3)))
+                    (hk : 0 < k) (hg : ∀ (i : Fin k), (O i).legal S.F),
+                    Polygon.Transfer.Shear.Core.Complete S.F O →
+                      ∀ (a : Polygon.Transfer.Shear.IsolatedWindow h₅ hK S O),
+                        have B := Polygon.Transfer.Shear.Order.family O S h₅ ⋯ hk hg;
+                        ∀ (U : Polygon.Transfer.NormalForm.Sectors.Unfold.Scan hn hK B)
+                          (A : Polygon.Transfer.NormalForm.Sectors.PhysicalSamples B U.Q U.radius U.grid.clock),
+                          Polygon.Transfer.NormalForm.Sectors.Stage.Tracked A →
+                            U.Registered A →
+                              U.Hits A.ordered (A.origins U.grid.Y) (Polygon.Transfer.Shear.Mark.Cyclic h₅ S O)
+Polygon.hits_complete {n : ℕ} {R : Polygon.Body} {b : ℝ} [NeZero n] (hn : 3 ≤ n) (hR : Polygon.Regular n R) (hb : 0 < b)
+  (hw : ∀ (e : n = 6), Polygon.Transfer.NormalForm.Sectors.Unfold.HexHits ⋯ ⋯)
+  (hg : ∀ (h₅ : 5 ≤ n) (h₆ : n ≠ 6), Polygon.Transfer.Shear.Core.Arms.HitData h₅ h₆ ⋯ hn hR) :
+  Polygon.InverseConclusions n R (4 * n) b
+Polygon.hexagon_hits_complete {R : Polygon.Body} {b : ℝ} (hR : Polygon.Regular 6 R) (hb : 0 < b)
+  (h : Polygon.Transfer.NormalForm.Sectors.Unfold.HexHits ⋯ hR) : Polygon.InverseConclusions 6 R 24 b
+Polygon.time_complete {n : ℕ} {R : Polygon.Body} {b : ℝ} [NeZero n] (hn : 3 ≤ n) (hR : Polygon.Regular n R) (hb : 0 < b)
+  (hw : ∀ (e : n = 6), Polygon.Transfer.NormalForm.Sectors.Unfold.HexTimes ⋯ ⋯)
+  (hg : ∀ (h₅ : 5 ≤ n) (h₆ : n ≠ 6), Polygon.Transfer.Shear.Core.Arms.TimeData h₅ h₆ ⋯ hn hR) :
+  Polygon.InverseConclusions n R (4 * n) b
+Polygon.hexagon_time_complete {R : Polygon.Body} {b : ℝ} (hR : Polygon.Regular 6 R) (hb : 0 < b)
+  (h : Polygon.Transfer.NormalForm.Sectors.Unfold.HexTimes ⋯ hR) : Polygon.InverseConclusions 6 R 24 b
+Polygon.mass_complete {n : ℕ} {R : Polygon.Body} {b : ℝ} [NeZero n] (hn : 3 ≤ n) (hR : Polygon.Regular n R) (hb : 0 < b)
+  (hw : ∀ (e : n = 6), Polygon.Transfer.NormalForm.Sectors.Unfold.HexMass ⋯ ⋯)
+  (hg : ∀ (h₅ : 5 ≤ n) (h₆ : n ≠ 6), Polygon.Transfer.Shear.Core.Arms.MassData h₅ h₆ ⋯ hn hR) :
+  Polygon.InverseConclusions n R (4 * n) b
+Polygon.Transfer.NormalForm.Sectors.Unfold.general_measured {n : ℕ} [NeZero n] {R : Polygon.Body} (hn : 3 ≤ n)
+  (hR : Polygon.Regular n R) (h₅ : 5 ≤ n) (h₆ : n ≠ 6) {d : ℕ}
+  (T : Polygon.Transfer.Shear.Core.Layout n (4 * (d * n) + 3))
+  (S : Polygon.Transfer.Shear.Selection n (Polygon.Transfer.Shear.Axis.canonical h₅).available (Fin (4 * (d * n) + 3)))
+  (hf : S.F = Polygon.Transfer.Shear.Core.Arms.labels h₅ h₆ hR ⋯ T) {k : ℕ}
+  (O : Fin k → Polygon.Transfer.Shear.Order n (4 * (d * n) + 3) (Fin (4 * (d * n) + 3))) (hk : 0 < k)
+  (hg : ∀ (i : Fin k), (O i).legal S.F) (hc : Polygon.Transfer.Shear.Core.Complete S.F O) :
+  have B := Polygon.Transfer.Shear.Order.family O S h₅ ⋯ hk hg;
+  have r := 4 * (d * n) + 3;
+  ∃ U,
+    ∀ (x : ↥(Polygon.OrbitMark.space n)),
+      Polygon.Hexagon.Packet.Rate (↑r / 2 - 3 / 4) fun h s =>
+        B.unscaled U.grid.C hn hR h (s • x) -
+          h ^ (↑r / 2 - 1) •
+            (Polygon.Transfer.NormalForm.Sectors.Unfold.evaluate
+                (Polygon.Transfer.NormalForm.Sectors.Unfold.tone B U.grid.C (s • x)))
+              U.realWeights
+Polygon.Transfer.NormalForm.Sectors.Unfold.hexagon_measured {R : Polygon.Body} (hn : 3 ≤ 6) (hR : Polygon.Regular 6 R)
+  (j : Fin 12) :
+  have B := Polygon.Hexagon.Physical.family ⋯;
+  ∃ U,
+    ∀ (x : ↥(Polygon.OrbitMark.space 6)),
+      Polygon.Hexagon.Packet.Rate (3 / 2 - 3 / 4) fun h s =>
+        B.unscaled U.grid.C hn hR h (s • x) -
+          h ^ (3 / 2 - 1) •
+            (Polygon.Transfer.NormalForm.Sectors.Unfold.evaluate
+                (Polygon.Transfer.NormalForm.Sectors.Unfold.tone B U.grid.C (s • x)))
+              U.realWeights
+Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.measured {n : ℕ} [NeZero n] {R : Polygon.Body} {hn : 3 ≤ n}
+  {hR : Polygon.Regular n R} {r k : ℕ} [NeZero r] {B : Polygon.Transfer.CircuitFamily n r k}
+  (D₀ : Polygon.Transfer.NormalForm.Sectors.Unfold.Scan hn hR B) (x : ↥(Polygon.OrbitMark.space n)) :
+  Polygon.Hexagon.Packet.Rate (↑r / 2 - 3 / 4) fun h s =>
+    B.unscaled D₀.grid.C hn hR h (s • x) -
+      h ^ (↑r / 2 - 1) •
+        (Polygon.Transfer.NormalForm.Sectors.Unfold.evaluate
+            (Polygon.Transfer.NormalForm.Sectors.Unfold.tone B D₀.grid.C (s • x)))
+          D₀.realWeights
+Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.general {n : ℕ} [NeZero n] {R : Polygon.Body} {hn : 3 ≤ n}
+  {hR : Polygon.Regular n R} {r k : ℕ} [NeZero r] {h₅ : 5 ≤ n}
+  {T : Polygon.Transfer.Shear.Selection n (Polygon.Transfer.Shear.Axis.canonical h₅).available (Fin r)}
+  {O : Fin k → Polygon.Transfer.Shear.Order n r (Fin r)} (J : Polygon.Transfer.Shear.IsolatedWindow h₅ hR T O)
+  (hr : 3 ≤ r) (hk : 0 < k) (hg : ∀ (i : Fin k), (O i).legal T.F) :
+  have B := Polygon.Transfer.Shear.Order.family O T h₅ hr hk hg;
+  ∃ U A,
+    Polygon.Transfer.NormalForm.Sectors.Stage.Fitted A ∧
+      ∀ (E : Finset (Fin (U.Q.n + 1))) (w : U.grid.Y.SlotWord (U.grid.clock E)) (i : Fin k),
+        A.Passage U.grid.Y E w i → ¬U.grid.Y.Overfull U.grid.Z (U.grid.clock E) w r
+Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hex {R : Polygon.Body} {hn : 3 ≤ 6} {hR : Polygon.Regular 6 R}
+  (j : Fin 12) : ∃ U A, A.FineClock ∧ Polygon.Transfer.NormalForm.Sectors.Stage.HexFitted A
+Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.tracked_general {n : ℕ} [NeZero n] {R : Polygon.Body} {hn : 3 ≤ n}
+  {hR : Polygon.Regular n R} {r k : ℕ} [NeZero r] {h₅ : 5 ≤ n}
+  {T : Polygon.Transfer.Shear.Selection n (Polygon.Transfer.Shear.Axis.canonical h₅).available (Fin r)}
+  {O : Fin k → Polygon.Transfer.Shear.Order n r (Fin r)} (J : Polygon.Transfer.Shear.IsolatedWindow h₅ hR T O)
+  (hr : 3 ≤ r) (hk : 0 < k) (hg : ∀ (i : Fin k), (O i).legal T.F) :
+  have B := Polygon.Transfer.Shear.Order.family O T h₅ hr hk hg;
+  ∃ U A,
+    Polygon.Transfer.NormalForm.Sectors.Stage.Tracked A ∧
+      ∀ (E : Finset (Fin (U.Q.n + 1))) (w : U.grid.Y.SlotWord (U.grid.clock E)) (i : Fin k),
+        A.Passage U.grid.Y E w i → ¬U.grid.Y.Overfull U.grid.Z (U.grid.clock E) w r
+Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.tracked_hex {R : Polygon.Body} {hn : 3 ≤ 6} {hR : Polygon.Regular 6 R}
+  (j : Fin 12) : ∃ U A, A.FineClock ∧ Polygon.Transfer.NormalForm.Sectors.Stage.HexTracked A
+Polygon.Transfer.Shear.Mark.card {n r k : ℕ} [NeZero n] [NeZero r] {A : Polygon.Transfer.Shear.Piece n → Prop}
+  (hn : 5 ≤ n) (S : Polygon.Transfer.Shear.Selection n A (Fin r)) (O : Fin k → Polygon.Transfer.Shear.Order n r (Fin r))
+  (hg : ∀ (i : Fin k), (O i).legal S.F) (hc : Polygon.Transfer.Shear.Core.Complete S.F O) (i : Fin k) :
+  (Finset.filter (Polygon.Transfer.Shear.Mark.Cyclic hn S O i) Finset.univ).card =
+    Polygon.Transfer.Shear.Mark.multiplicity hn S
+Polygon.Transfer.Shear.Mark.invariant {n r k : ℕ} [NeZero n] [NeZero r] {A : Polygon.Transfer.Shear.Piece n → Prop}
+  (hn : 5 ≤ n) (S : Polygon.Transfer.Shear.Selection n A (Fin r)) (O : Fin k → Polygon.Transfer.Shear.Order n r (Fin r))
+  (hr : 3 ≤ r) (hk : 0 < k) (hg : ∀ (i : Fin k), (O i).legal S.F) {i i' : Fin k}
+  (h : Polygon.Transfer.Shear.Mark.Cyclic hn S O i i') :
+  (Polygon.Transfer.Shear.Order.family O S hn hr hk hg).W i =
+      (Polygon.Transfer.Shear.Order.family O S hn hr hk hg).W i' ∧
+    (Polygon.Transfer.Shear.Order.family O S hn hr hk hg).first i =
+      (Polygon.Transfer.Shear.Order.family O S hn hr hk hg).first i'
+def Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.realWeights : {n : ℕ} →
+  [inst : NeZero n] →
+    {R : Polygon.Body} →
+      {hn : 3 ≤ n} →
+        {hR : Polygon.Regular n R} →
+          {r k : ℕ} →
+            [inst_1 : NeZero r] →
+              {B : Polygon.Transfer.CircuitFamily n r k} →
+                Polygon.Transfer.NormalForm.Sectors.Unfold.Scan hn hR B →
+                  Polygon.Transfer.NormalForm.Sectors.Unfold.Channel k :=
+fun {n} [NeZero n] {R} {hn} {hR} {r k} [NeZero r] {B} D₀ => D₀.full.weights ⋯
+def Polygon.Transfer.NormalForm.Sectors.Unfold.Complete.weights : {n : ℕ} →
+  [inst : NeZero n] →
+    {R : Polygon.Body} →
+      {hn : 3 ≤ n} →
+        {hR : Polygon.Regular n R} →
+          {ℓ η : ℝ} →
+            {r k : ℕ} →
+              [inst_1 : NeZero r] →
+                {B : Polygon.Transfer.CircuitFamily n r k} →
+                  {Q : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR B.L} →
+                    {δ : Polygon.Transfer.NormalForm.Sectors.Accuracy Q} →
+                      {G : Polygon.Transfer.NormalForm.Sectors.Tuned B Q ℓ η} →
+                        Polygon.Transfer.NormalForm.Sectors.Unfold.Complete G δ →
+                          Polygon.Transfer.NormalForm.Sectors.Unfold.ClassifiedArms G δ →
+                            Polygon.Transfer.NormalForm.Sectors.Unfold.Channel k :=
+fun {n} [NeZero n] {R} {hn} {hR} {ℓ η} {r k} [NeZero r] {B} {Q} {δ} {G} U ha =>
+  ∑ T ∈ Polygon.Transfer.NormalForm.Sectors.isolatedSets Q.n,
+    ∑ E ∈ T.powerset, (-1) ^ (T \ E).card • ∑ w, U.localWeights ha E w
+def Polygon.Transfer.NormalForm.Sectors.Unfold.Complete.localWeights : {n : ℕ} →
+  [inst : NeZero n] →
+    {R : Polygon.Body} →
+      {hn : 3 ≤ n} →
+        {hR : Polygon.Regular n R} →
+          {ℓ η : ℝ} →
+            {r k : ℕ} →
+              [inst_1 : NeZero r] →
+                {B : Polygon.Transfer.CircuitFamily n r k} →
+                  {Q : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR B.L} →
+                    {δ : Polygon.Transfer.NormalForm.Sectors.Accuracy Q} →
+                      {G : Polygon.Transfer.NormalForm.Sectors.Tuned B Q ℓ η} →
+                        Polygon.Transfer.NormalForm.Sectors.Unfold.Complete G δ →
+                          Polygon.Transfer.NormalForm.Sectors.Unfold.ClassifiedArms G δ →
+                            (E : Finset (Fin (Q.n + 1))) →
+                              G.Y.SlotWord (G.clock E) → Polygon.Transfer.NormalForm.Sectors.Unfold.Channel k :=
+fun {n} [NeZero n] {R} {hn} {hR} {ℓ η} {r k} [NeZero r] {B} {Q} {δ} {G} U ha E w =>
+  if hw : Polygon.Transfer.NormalForm.Sectors.Unfold.included G E w then
+    if hp : (U.spot E w hw).Fixed r then
+      ∑ u ∈ (U.spot E w hw).sheet, Polygon.Transfer.NormalForm.Sectors.Unfold.vector ha (U.side E w hw) hp u
+    else 0
+  else 0
+def Polygon.Transfer.NormalForm.Sectors.Unfold.vector : {n : ℕ} →
+  [inst : NeZero n] →
+    {R : Polygon.Body} →
+      {hn : 3 ≤ n} →
+        {hR : Polygon.Regular n R} →
+          {ℓ η : ℝ} →
+            {r k : ℕ} →
+              [inst_1 : NeZero r] →
+                {B : Polygon.Transfer.CircuitFamily n r k} →
+                  {Q : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR B.L} →
+                    {δ : Polygon.Transfer.NormalForm.Sectors.Accuracy Q} →
+                      {G : Polygon.Transfer.NormalForm.Sectors.Tuned B Q ℓ η} →
+                        {S₁ : Polygon.Hexagon.Packet.Spectral.Window.Schedule (Q.n + 1)} →
+                          {w₁ : G.Y.SlotWord S₁} →
+                            {p : Polygon.Transfer.NormalForm.Sectors.Stage.Spot G.Y G.Z ℓ η δ S₁ w₁} →
+                              Polygon.Transfer.NormalForm.Sectors.Unfold.ClassifiedArms G δ →
+                                (Fin (S₁.degree + 1) → Option (Fin n)) →
+                                  p.Fixed r →
+                                    (Fin (S₁.degree + 1) → Polygon.Transfer.NormalForm.Sectors.Beam.Image) →
+                                      Polygon.Transfer.NormalForm.Sectors.Unfold.Channel k :=
+fun {n} [NeZero n] {R} {hn} {hR} {ℓ η} {r k} [NeZero r] {B} {Q} {δ} {G} {S₁} {w₁} {p} ha m₁ hp u =>
+  if I : Polygon.Transfer.NormalForm.Sectors.Mesh.Seed Q S₁ (G.Y.A.edge ∘ w₁) p.center u then
+    Pi.single (Polygon.Transfer.NormalForm.Sectors.Unfold.index ha hp I) (∫ (t : ℝ), I.clock G.F ⋯ m₁ t)
+  else 0
+def Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.Hits : {n : ℕ} →
+  [inst : NeZero n] →
+    {R : Polygon.Body} →
+      {hn : 3 ≤ n} →
+        {hR : Polygon.Regular n R} →
+          {r k : ℕ} →
+            [inst_1 : NeZero r] →
+              {B : Polygon.Transfer.CircuitFamily n r k} →
+                (U : Polygon.Transfer.NormalForm.Sectors.Unfold.Scan hn hR B) →
+                  ((E : Finset (Fin (U.Q.n + 1))) →
+                      Polygon.Transfer.NormalForm.Sectors.Isolated E →
+                        Polygon.Transfer.NormalForm.Sectors.Synced E (U.grid.clock E)) →
+                    Polygon.Transfer.NormalForm.Sectors.Mobile.Origins B U.grid.Y U.radius →
+                      (Fin k → Fin k → Prop) → Prop :=
+fun {n} [NeZero n] {R} {hn} {hR} {r k} [NeZero r] {B} U H A same =>
+  ∀ (E : Finset (Fin (U.Q.n + 1))),
+    Polygon.Transfer.NormalForm.Sectors.Isolated E →
+      ∀ (w : U.grid.Y.SlotWord (U.grid.clock E)) (hw : Polygon.Transfer.NormalForm.Sectors.Unfold.included U.grid E w)
+        (hp : (U.full.spot E w hw).Fixed r)
+        (u : Fin ((U.grid.clock E).degree + 1) → Polygon.Transfer.NormalForm.Sectors.Beam.Image) (I : U.Labels hw u),
+        (∃ t, U.along hw I t ≠ 0) →
+          ∃ i,
+            B.first i = B.first (Polygon.Transfer.NormalForm.Sectors.Unfold.index ⋯ hp I) ∧
+              B.W i = B.W (Polygon.Transfer.NormalForm.Sectors.Unfold.index ⋯ hp I) ∧
+                (∀ (j : Fin k),
+                    same i j →
+                      Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.Cluster B.L (U.full.spot E w hw).d
+                        (U.grid.F.clockWeight H A E w j)) ∧
+                  ∀ (j : Fin k),
+                    ¬same i j →
+                      ∀ᵐ (t : ℝ) ∂MeasureTheory.volume.restrict (Set.Icc 0 B.L), U.grid.F.clockWeight H A E w j t = 0
+def Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.Cluster : ℝ → ℝ → (ℝ → ℝ) → Prop :=
+fun L d f =>
+  ∃ᵐ (t : ℝ) ∂MeasureTheory.volume.restrict (Set.Icc 0 L),
+    f t ≠ 0 ∧
+      ∀ᵐ (s : ℝ) ∂MeasureTheory.volume.restrict (Set.Icc 0 L),
+        f s ≠ 0 → ∃ c, |c| ≤ 2 * d ∧ Polygon.Transfer.NormalForm.Sectors.Stage.Wrap L t s c
+def Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.Timed : ℝ → ℝ → (ℝ → ℝ) → (ℝ → ℝ) → Prop :=
+fun L d f g =>
+  ∃ a,
+    ∀ᵐ (t : ℝ) ∂MeasureTheory.volume.restrict (Set.Icc 0 L),
+      f t ≠ 0 →
+        |a t| ≤ d ∧
+          f t = g (a t) ∧
+            ∀ᵐ (s : ℝ) ∂MeasureTheory.volume.restrict (Set.Icc 0 L),
+              (∀ (b : ℝ), |b| ≤ d → Polygon.Transfer.NormalForm.Sectors.Stage.Wrap L t s (b - a t) → f s = g b) ∧
+                (f s ≠ 0 →
+                  ∀ (c : ℝ), |c| ≤ 2 * d → Polygon.Transfer.NormalForm.Sectors.Stage.Wrap L t s c → a s - a t = c)
+def Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.Times : {n : ℕ} →
+  [inst : NeZero n] →
+    {R : Polygon.Body} →
+      {hn : 3 ≤ n} →
+        {hR : Polygon.Regular n R} →
+          {r k : ℕ} →
+            [inst_1 : NeZero r] →
+              {B : Polygon.Transfer.CircuitFamily n r k} →
+                (U : Polygon.Transfer.NormalForm.Sectors.Unfold.Scan hn hR B) →
+                  ((E : Finset (Fin (U.Q.n + 1))) →
+                      Polygon.Transfer.NormalForm.Sectors.Isolated E →
+                        Polygon.Transfer.NormalForm.Sectors.Synced E (U.grid.clock E)) →
+                    Polygon.Transfer.NormalForm.Sectors.Mobile.Origins B U.grid.Y U.radius →
+                      (Fin k → Fin k → Prop) → Prop :=
+fun {n} [NeZero n] {R} {hn} {hR} {r k} [NeZero r] {B} U H A same =>
+  ∀ (E : Finset (Fin (U.Q.n + 1))),
+    Polygon.Transfer.NormalForm.Sectors.Isolated E →
+      ∀ (w : U.grid.Y.SlotWord (U.grid.clock E)) (hw : Polygon.Transfer.NormalForm.Sectors.Unfold.included U.grid E w)
+        (hp : (U.full.spot E w hw).Fixed r)
+        (u : Fin ((U.grid.clock E).degree + 1) → Polygon.Transfer.NormalForm.Sectors.Beam.Image) (I : U.Labels hw u),
+        ∃ i,
+          B.first i = B.first (Polygon.Transfer.NormalForm.Sectors.Unfold.index ⋯ hp I) ∧
+            B.W i = B.W (Polygon.Transfer.NormalForm.Sectors.Unfold.index ⋯ hp I) ∧
+              (∀ (j : Fin k),
+                  same i j →
+                    Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.Reads B.L (U.along hw I)
+                      (U.grid.F.clockWeight H A E w j)) ∧
+                ∀ (j : Fin k),
+                  ¬same i j →
+                    ∀ᵐ (t : ℝ) ∂MeasureTheory.volume.restrict (Set.Icc 0 B.L), U.grid.F.clockWeight H A E w j t = 0
+def Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.Reads : ℝ → (ℝ → ℝ) → (ℝ → ℝ) → Prop :=
+fun L g f =>
+  ∃ τ ∈ Set.Icc 0 L,
+    ∀ᵐ (t : ℝ) ∂MeasureTheory.volume.restrict (Set.Icc 0 L), f t = g (t - τ - L) + g (t - τ) + g (t - τ + L)
+def Polygon.Transfer.NormalForm.Sectors.Unfold.HexHits : {R : Polygon.Body} → 3 ≤ 6 → Polygon.Regular 6 R → Prop :=
+fun {R} hn hR =>
+  ∀ (j : Fin 12),
+    ∃ U A,
+      A.FineClock ∧ Polygon.Transfer.NormalForm.Sectors.Stage.HexTracked A ∧ U.Hits A.ordered (A.origins U.grid.Y ⋯) Eq
+def Polygon.Transfer.Shear.Core.Arms.HitData : {n : ℕ} →
+  [inst : NeZero n] →
+    {K : Polygon.Body} →
+      {W : Bool → Polygon.OrbitMark.Closing.Word ↥(Polygon.OrbitMark.space n)} →
+        5 ≤ n →
+          n ≠ 6 →
+            (∀ (c : Bool), Polygon.Transfer.Shear.Core.Arms.Realized c (W c)) → 3 ≤ n → Polygon.Regular n K → Prop :=
+fun {n} [NeZero n] {K} {W} h₅ h₆ H hn hK =>
+  ∀ (d : ℕ),
+    0 < d →
+      d ≤ n →
+        ∀ (T : Polygon.Transfer.Shear.Core.Layout n (4 * (d * n) + 3)),
+          T.chord = Polygon.Transfer.Shear.Core.chordAt n d →
+            (T.start = fun x => 0) →
+              ∀
+                (S :
+                  Polygon.Transfer.Shear.Selection n (Polygon.Transfer.Shear.Axis.canonical h₅).available
+                    (Fin (4 * (d * n) + 3))),
+                S.F = Polygon.Transfer.Shear.Core.Arms.labels h₅ h₆ hK H T →
+                  ∀ {k : ℕ} (O : Fin k → Polygon.Transfer.Shear.Order n (4 * (d * n) + 3) (Fin (4 * (d * n) + 3)))
+                    (hk : 0 < k) (hg : ∀ (i : Fin k), (O i).legal S.F),
+                    Polygon.Transfer.Shear.Core.Complete S.F O →
+                      ∀ (a : Polygon.Transfer.Shear.IsolatedWindow h₅ hK S O),
+                        have B := Polygon.Transfer.Shear.Order.family O S h₅ ⋯ hk hg;
+                        ∃ U A,
+                          Polygon.Transfer.NormalForm.Sectors.Stage.Tracked A ∧
+                            U.Registered A ∧
+                              U.Hits A.ordered (A.origins U.grid.Y) (Polygon.Transfer.Shear.Mark.Cyclic h₅ S O)
+def Polygon.Transfer.Shear.Mark.Cyclic : {n r k : ℕ} →
+  [inst : NeZero n] →
+    {A : Polygon.Transfer.Shear.Piece n → Prop} →
+      5 ≤ n →
+        Polygon.Transfer.Shear.Selection n A (Fin r) →
+          (Fin k → Polygon.Transfer.Shear.Order n r (Fin r)) → Fin k → Fin k → Prop :=
+fun {n r k} [NeZero n] {A} hn S O i i' =>
+  ∃ j, ∀ (t : Fin r), (O i').lab t = (O i).lab (t + j) ∧ (O i').legs hn S t = (O i).legs hn S (t + j)
+def Polygon.Transfer.Shear.Mark.multiplicity : {n r : ℕ} →
+  [inst : NeZero n] →
+    {A : Polygon.Transfer.Shear.Piece n → Prop} → 5 ≤ n → Polygon.Transfer.Shear.Selection n A (Fin r) → ℕ :=
+fun {n r} [NeZero n] {A} hn S => r * ∏ t, Fintype.card (Polygon.Transfer.Shear.Mark.Stabilizer hn (S.leg t))
+
 Transitive dependency checks
+Polygon.support_complete: 24690 constants in 2815 modules
+  uses Polygon.hits_complete
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.tracked_general
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.tracked_hex
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Clock.index_eq
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Clock.local_mass
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.balance
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.marked
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.expansion
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Mass.transfer
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.rapid
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.physical_timed
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hex_timed
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.register
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.stitch
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.integral
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.Seed.Certified.profile
+  uses Polygon.Transfer.NormalForm.Sectors.Mobile.varying_rate
+  uses Polygon.Transfer.NormalForm.Sectors.Stage.timeline
+  uses Polygon.Transfer.Shear.Mark.card
+  uses Polygon.Transfer.Shear.Mark.invariant
+  uses Polygon.Transfer.Shear.Core.Arms.ScaledData.generation
+Polygon.hexagon_hits_complete: 20022 constants in 2323 modules
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Clock.local_mass
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hex_timed
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.register
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.stitch
+Polygon.Transfer.NormalForm.Sectors.Unfold.general_measured: 11003 constants in 1558 modules
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.measured
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.general
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.expansion
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Mass.transfer
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.rapid
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.Seed.Certified.profile
+  uses Polygon.Transfer.NormalForm.Sectors.Mobile.varying_rate
+Polygon.Transfer.NormalForm.Sectors.Unfold.hexagon_measured: 9599 constants in 1392 modules
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.measured
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hex
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.expansion
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.Mass.transfer
+  uses Polygon.Transfer.NormalForm.Sectors.Unfold.rapid
 Polygon.disk_complete: 23101 constants in 2579 modules
   uses Polygon.Transfer.NormalForm.Sectors.PhysicalSamples.CoreSymbols.missing
   uses Polygon.Transfer.NormalForm.Sectors.HexSamples.CoreSymbols.missing
@@ -3589,5 +3971,38 @@ Polygon.core_complete
 Polygon.hexagon_core_complete
 Polygon.disk_complete
 Polygon.hexagon_disk_complete
+Polygon.hits_complete
+Polygon.hexagon_hits_complete
+Polygon.time_complete
+Polygon.hexagon_time_complete
+Polygon.mass_complete
+Polygon.Transfer.NormalForm.Sectors.Unfold.general_measured
+Polygon.Transfer.NormalForm.Sectors.Unfold.hexagon_measured
+Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.measured
+Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.general
+Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hex
+Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.tracked_general
+Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.tracked_hex
+Polygon.Transfer.NormalForm.Sectors.Unfold.Clock.index_eq
+Polygon.Transfer.NormalForm.Sectors.Unfold.Clock.local_mass
+Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.balance
+Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.marked
+Polygon.Transfer.NormalForm.Sectors.Unfold.expansion
+Polygon.Transfer.NormalForm.Sectors.Unfold.Mass.transfer
+Polygon.Transfer.NormalForm.Sectors.Unfold.rapid
+Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.physical_timed
+Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hex_timed
+Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.register
+Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.stitch
+Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.integral
+Polygon.Transfer.NormalForm.Sectors.Mesh.Seed.Certified.profile
+Polygon.Transfer.NormalForm.Sectors.Mobile.varying_rate
+Polygon.Transfer.NormalForm.Sectors.Stage.timeline
+Polygon.Transfer.Shear.Mark.card
+Polygon.Transfer.Shear.Mark.invariant
+Polygon.Transfer.Shear.Mark.multiplicity_pos
+Polygon.Transfer.Shear.Core.Arms.ScaledData.generation
+Polygon.support_complete
+Polygon.hexagon_support_complete
 Polygon.Transfer.Shear.Spelling.reduced_reduce
 Polygon.Transfer.Shear.Spelling.clean_fixed

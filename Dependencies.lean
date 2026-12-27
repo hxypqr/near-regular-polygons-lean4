@@ -22,6 +22,47 @@ def main : IO Unit := do
   let uniform := `Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.ProfileDisk.rapid_family
   let stationary := `Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary
   let plans : Array (Name × List Name) := #[
+    (`Polygon.support_complete, [
+      `Polygon.hits_complete,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.tracked_general,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.tracked_hex,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Clock.index_eq,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Clock.local_mass,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.balance,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.marked,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.expansion,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Mass.transfer,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.rapid,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.physical_timed,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hex_timed,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.register,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.stitch,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.integral,
+      `Polygon.Transfer.NormalForm.Sectors.Mesh.Seed.Certified.profile,
+      `Polygon.Transfer.NormalForm.Sectors.Mobile.varying_rate,
+      `Polygon.Transfer.NormalForm.Sectors.Stage.timeline,
+      `Polygon.Transfer.Shear.Mark.card,
+      `Polygon.Transfer.Shear.Mark.invariant,
+      `Polygon.Transfer.Shear.Core.Arms.ScaledData.generation]),
+    (`Polygon.hexagon_hits_complete, [
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Clock.local_mass,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hex_timed,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.register,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Registry.stitch]),
+    (`Polygon.Transfer.NormalForm.Sectors.Unfold.general_measured, [
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.measured,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.general,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.expansion,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Mass.transfer,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.rapid,
+      `Polygon.Transfer.NormalForm.Sectors.Mesh.Seed.Certified.profile,
+      `Polygon.Transfer.NormalForm.Sectors.Mobile.varying_rate]),
+    (`Polygon.Transfer.NormalForm.Sectors.Unfold.hexagon_measured, [
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.measured,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hex,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.expansion,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.Mass.transfer,
+      `Polygon.Transfer.NormalForm.Sectors.Unfold.rapid]),
     (`Polygon.disk_complete, [
       `Polygon.Transfer.NormalForm.Sectors.PhysicalSamples.CoreSymbols.missing,
       `Polygon.Transfer.NormalForm.Sectors.HexSamples.CoreSymbols.missing,
