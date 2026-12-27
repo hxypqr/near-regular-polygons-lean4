@@ -2930,6 +2930,10 @@ import Polygon.SectorUniform
 import Polygon.Selection
 import Polygon.SeriesInverse
 import Polygon.ShapeRate
+import Polygon.ShapeRateCurve
+import Polygon.ShapeRateLine
+import Polygon.ShapeRateSpan
+import Polygon.ShapeRateTheorem
 import Polygon.SharpAnalytic
 import Polygon.SharpHeat
 import Polygon.SharpHull

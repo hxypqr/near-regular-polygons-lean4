@@ -2676,3 +2676,24 @@ import Polygon
 #print axioms Polygon.sine_strip
 #print axioms Polygon.two_mode_inputs
 #print axioms Polygon.two_mode_compact
+
+-- Physical shape jets on analytic curves.
+#check Polygon.ShapeRate.curve_rate
+#check Polygon.ShapeRate.curve_expansion
+#check Polygon.ShapeRate.geometric_jet_span
+#print Polygon.Tail.heatRemainder
+#print Polygon.CornerRate.regularCut
+#print Polygon.JetSpan.TraceExpansion
+#print axioms Polygon.Tail.heatRemainder_analytic
+#print axioms Polygon.Tail.line_rates
+#print axioms Polygon.Tail.line_rate
+#print axioms Polygon.Tail.line_rate_all
+#print axioms Polygon.ShapeRate.coeff_curve_jet_of_le
+#print axioms Polygon.ShapeRate.coeff_curve_jet
+#print axioms Polygon.ShapeRate.jet_line_rate
+#print axioms Polygon.ShapeRate.polygon_jet_expansion
+#print axioms Polygon.ShapeRate.polygon_jet_span
+#print axioms Polygon.ShapeRate.curve_functional
+#print axioms Polygon.ShapeRate.curve_rate
+#print axioms Polygon.ShapeRate.curve_expansion
+#print axioms Polygon.ShapeRate.geometric_jet_span

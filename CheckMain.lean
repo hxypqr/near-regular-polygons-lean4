@@ -112,3 +112,20 @@ example (K : ℕ → Body) (M δ : ℝ) (hδ : 0 < δ)
 #print axioms Polygon.two_mode_diameter
 #print axioms Polygon.two_mode_compact
 #print axioms Polygon.Trials.Slab.sharp_minimum_width
+
+-- Section 3. Test the raw heat coefficient on any analytic curve of
+-- marked shapes. The cutoff and Taylor order are independent.
+open Real CornerRate Tail Asymptotics in
+example [NeZero n] (hn : 3 ≤ n) (hR : Regular n R)
+    (p : ℝ → space n) (hp : AnalyticAt ℝ p 0) (hp0 : p 0 = 0)
+    (k : ℕ) (c : ℝ) (hc : 0 < c) (hcut : c < (regularCut n)^2) :
+    (fun t => Wave.coeff (fun s => heat (body hn hR (p s)) t) k -
+      (t⁻¹ • ((4*π)⁻¹ • Wave.coeff (fun s => area (body hn hR (p s))) k) +
+        (√t)⁻¹ • ((-(8*√π)⁻¹) • Wave.coeff (fun s => perimeter (body hn hR (p s))) k) +
+        Wave.coeff (fun s => Fan.angleCoeff (p s)) k))
+        =O[𝓝[>] (0:ℝ)] (fun t => Real.exp (-c/t)) :=
+  ShapeRate.curve_expansion hn hR hc hcut hp hp0 k
+
+#print axioms Polygon.ShapeRate.curve_rate
+#print axioms Polygon.ShapeRate.curve_expansion
+#print axioms Polygon.ShapeRate.geometric_jet_span

@@ -4,7 +4,7 @@ A Lean 4 formalization in progress, based on Xiyu Hu, [We Can Hear the Shape of 
 
 ## Verified scope
 
-Start with [CheckMain.lean](CheckMain.lean) to see the quantifiers, including the arbitrary convex competitor, without expanding project definitions. Lean checks all eight examples directly against the imported results.
+Start with [CheckMain.lean](CheckMain.lean) to see the quantifiers, including the arbitrary convex competitor, without expanding project definitions. Lean checks all nine examples directly against the imported results.
 
 Start with [HeatSpectrumTheorem](Polygon/HeatSpectrumTheorem.lean) for the unconditional results at low orders and [HeatSpectrumBlocks](Polygon/HeatSpectrumBlocks.lean) for the current conditional theorem in general. The reference has unit side length. The first domain is a convex n-gon close to that reference modulo rigid motions. The second domain can be **any planar convex body**, with no closeness assumption for the positive results.
 
@@ -33,6 +33,14 @@ Start with [HeatSpectrumTheorem](Polygon/HeatSpectrumTheorem.lean) for the uncon
 * [HeatJetTheorem](Polygon/HeatJetTheorem.lean) treats **linear** spanning including products, with arbitrary Taylor order k. Order zero is unconditional. For n ≥ 5 other than six, `axis_span` requires [AxisAt](Polygon/HeatJetAxis.lean) for each positive d ≤ k. The earlier `AxisData` suffices through order n. The reduction gives the span even without adjoining constants. It uses [unprojected spectral transfer](Polygon/HeatJetSpanTransfer.lean), [mirror moments](Polygon/AllOrderMomentGrid.lean), and [highest-degree detection](Polygon/HeatJetSpan.lean).
 * [SharpPerimeter](Polygon/SharpPerimeter.lean) computes the nonzero difference of the two order-n perimeter coefficients on the explicit perturbation arcs. [SharpPerimeterHeat](Polygon/SharpPerimeterHeat.lean) proves that for every b > 0 a heat time in (0,b) separates their order-n coefficients. Both statements hold at all orders n ≥ 3 without wave hypotheses.
 
+
+### Exponential rates along analytic curves
+
+[ShapeRateTheorem](Polygon/ShapeRateTheorem.lean) proves the Section 3 expansion in the marked slice at every order. Let the parameter be any real-analytic curve p through zero, let k be any natural number and let 0 < c < regularCut(n)². After subtraction of the area, perimeter and angle terms, the k-th Taylor coefficient divided by exp(−c/t) tends to zero as t decreases to zero. The assumptions on p concern its germ at zero. No high-order wave hypothesis enters this statement.
+
+* [ShapeRateLine](Polygon/ShapeRateLine.lean) chooses the cutoff with the required strict margin and identifies the constant term with the explicit angle sum.
+* [ShapeRateCurve](Polygon/ShapeRateCurve.lean) proves that truncating an analytic observable through degree k preserves its k-th Taylor coefficient after composition with p. A single linear functional then extracts this coefficient at every time.
+* [ShapeRateSpan](Polygon/ShapeRateSpan.lean) and `geometric_jet_span` give linear recovery of the degree-k Taylor polynomials of area, perimeter and the angle sum from raw heat jets on any nonempty open set of positive times. Spanning all invariant polynomials is a separate question.
 
 ### Compactness from two eigenvalues
 

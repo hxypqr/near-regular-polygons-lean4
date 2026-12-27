@@ -7,6 +7,8 @@ Unconditional low-order results and auxiliary estimates within their stated doma
   Polygon.square_germs (minimum of seven scalar analytic measurements)
   Polygon.Sharp.Perimeter.heat_distinguishes (all orders)
   Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets (retained ray with chart input)
+  Polygon.ShapeRate.curve_expansion (analytic curves in the marked slice)
+  Polygon.ShapeRate.geometric_jet_span (all Taylor orders)
   Polygon.two_mode_diameter (convex bodies)
   Polygon.two_mode_compact (bounded first eigenvalue and positive gap bound)
   Polygon.Trials.Slab.sharp_minimum_width (all eigenvalues)
@@ -31,12 +33,12 @@ mathlib 520045ab14e26149ee970e2e617ca04b09bde5d6
 Local build used a path override for the cached checkout of the pinned mathlib.
 The repository uses a portable manifest. Cache and build products are excluded.
 
-Build passed for 3166 project modules including Polygon.
-CheckMain.lean passed for the eight directly quantified examples.
-Audit passed for 2246 selected theorem statements.
+Build passed for 3170 project modules including Polygon.
+CheckMain.lean passed for the nine directly quantified examples.
+Audit passed for 2259 selected theorem statements.
 Axiom dependency union = propext, Classical.choice, Quot.sound
 Kernel replay into a mathlib-only environment passed.
-38269 logical declarations were checked. 65 generated executable
+38289 logical declarations were checked. 65 generated executable
 recursion helpers were omitted by Replay.lean.
 
 Independent Python check of the six hexagon blocks passed.
@@ -642,6 +644,38 @@ Polygon.Trials.Slab.sharp_minimum_width (K : Polygon.Body) (j : ℕ) :
 def Polygon.Trials.Slab.minimumWidth : Polygon.Body → ℝ :=
 fun K => sInf (Polygon.Trials.Slab.widths K)
 
+Physical shape jets
+Polygon.ShapeRate.curve_rate {n : ℕ} [NeZero n] {R : Polygon.Body} {p : ℝ → ↥(Polygon.OrbitMark.space n)} {c : ℝ}
+  (hn : 3 ≤ n) (hR : Polygon.Regular n R) (hc : 0 < c) (hcut : c < Polygon.CornerRate.regularCut n ^ 2)
+  (hp : AnalyticAt ℝ p 0) (hp0 : p 0 = 0) (k : ℕ) :
+  Filter.Tendsto (fun t => Polygon.Wave.coeff (Polygon.Tail.heatRemainder hn hR t ∘ p) k / Polygon.ShapeRate.damp c t)
+    (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+Polygon.ShapeRate.curve_expansion {n : ℕ} [NeZero n] {R : Polygon.Body} {p : ℝ → ↥(Polygon.OrbitMark.space n)} {c : ℝ}
+  (hn : 3 ≤ n) (hR : Polygon.Regular n R) (hc : 0 < c) (hcut : c < Polygon.CornerRate.regularCut n ^ 2)
+  (hp : AnalyticAt ℝ p 0) (hp0 : p 0 = 0) (k : ℕ) :
+  Polygon.JetSpan.TraceExpansion
+    (fun t => Polygon.Wave.coeff (fun s => Polygon.heat (Polygon.OrbitFactor.body hn hR (p s)) t) k)
+    ((4 * Real.pi)⁻¹ • Polygon.Wave.coeff ((Polygon.area ∘ Polygon.OrbitFactor.body hn hR) ∘ p) k)
+    (-(8 * √Real.pi)⁻¹ • Polygon.Wave.coeff ((Polygon.perimeter ∘ Polygon.OrbitFactor.body hn hR) ∘ p) k)
+    (Polygon.Wave.coeff (Polygon.Tail.Fan.angleCoeff ∘ p) k) c
+Polygon.ShapeRate.geometric_jet_span {n : ℕ} [NeZero n] {R : Polygon.Body} (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (k : ℕ) {I : Set ℝ} (ho : IsOpen I) (hi : I.Nonempty) (hp : I ⊆ Set.Ioi 0) :
+  Polygon.Wave.jet k (Polygon.area ∘ Polygon.OrbitFactor.body hn hR) ∈
+      Submodule.span ℝ (Polygon.HeatJetSpan.raw hn hR k '' I) ∧
+    Polygon.Wave.jet k (Polygon.perimeter ∘ Polygon.OrbitFactor.body hn hR) ∈
+        Submodule.span ℝ (Polygon.HeatJetSpan.raw hn hR k '' I) ∧
+      Polygon.Wave.jet k Polygon.Tail.Fan.angleCoeff ∈ Submodule.span ℝ (Polygon.HeatJetSpan.raw hn hR k '' I)
+def Polygon.Tail.heatRemainder : {n : ℕ} →
+  [NeZero n] → {R : Polygon.Body} → 3 ≤ n → Polygon.Regular n R → ℝ → ↥(Polygon.OrbitMark.space n) → ℝ :=
+fun {n} [NeZero n] {R} hn hR t x =>
+  Polygon.CornerRate.twoTerms (Polygon.OrbitFactor.body hn hR x) t - Polygon.Tail.Fan.angleCoeff x
+def Polygon.CornerRate.regularCut : ℕ → ℝ :=
+fun n => 1 / Polygon.CornerRate.factor (2 * Real.pi / ↑n)
+def Polygon.JetSpan.TraceExpansion.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] → [NormedSpace ℝ E] → (ℝ → E) → E → E → E → ℝ → Prop :=
+fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] J a b c d =>
+  (fun t => J t - (t⁻¹ • a + (√t)⁻¹ • b + c)) =O[nhdsWithin 0 (Set.Ioi 0)] fun t => Real.exp (-d / t)
+
 Transitive dependency checks
 Polygon.triangle_germs: 7772 constants in 735 modules
   uses Polygon.HeatSample.ae_germs_on
@@ -663,6 +697,18 @@ Polygon.Sharp.Perimeter.heat_distinguishes: 3062 constants in 330 modules
 Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets: 1961 constants in 319 modules
   uses Polygon.Transfer.NormalForm.Sectors.Mesh.course_family_ray
   uses Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.ProfileDisk.rapid_family
+Polygon.ShapeRate.curve_rate: 4171 constants in 454 modules
+  uses Polygon.ShapeRate.coeff_curve_jet
+  uses Polygon.Tail.line_rates
+  uses Polygon.ShapeRate.jet_line_rate
+Polygon.ShapeRate.curve_expansion: 4176 constants in 456 modules
+  uses Polygon.ShapeRate.coeff_curve_jet
+  uses Polygon.Tail.line_rates
+  uses Polygon.ShapeRate.polygon_jet_expansion
+Polygon.ShapeRate.geometric_jet_span: 4219 constants in 455 modules
+  uses Polygon.Tail.line_rates
+  uses Polygon.ShapeRate.polygon_jet_span
+  uses Polygon.JetSpan.polygon_classes
 Polygon.two_mode_diameter: 131 constants in 18 modules
   uses Polygon.Trials.sine_test
   uses Polygon.Trials.localize_slab
@@ -2921,5 +2967,18 @@ Polygon.two_mode_diameter
 Polygon.sine_strip
 Polygon.two_mode_inputs
 Polygon.two_mode_compact
+Polygon.Tail.heatRemainder_analytic
+Polygon.Tail.line_rates
+Polygon.Tail.line_rate
+Polygon.Tail.line_rate_all
+Polygon.ShapeRate.coeff_curve_jet_of_le
+Polygon.ShapeRate.coeff_curve_jet
+Polygon.ShapeRate.jet_line_rate
+Polygon.ShapeRate.polygon_jet_expansion
+Polygon.ShapeRate.polygon_jet_span
+Polygon.ShapeRate.curve_functional
+Polygon.ShapeRate.curve_rate
+Polygon.ShapeRate.curve_expansion
+Polygon.ShapeRate.geometric_jet_span
 Polygon.Transfer.Shear.Spelling.reduced_reduce
 Polygon.Transfer.Shear.Spelling.clean_fixed

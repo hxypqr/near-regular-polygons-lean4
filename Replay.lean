@@ -31,6 +31,8 @@ def main : IO Unit := do
       `Polygon.block_complete, `Polygon.hexagon_block_complete,
       `Polygon.triangle_germs, `Polygon.square_germs, `Polygon.block_germs,
       `Polygon.HeatJetSpan.axis_span_with_constants, `Polygon.Sharp.Perimeter.heat_distinguishes,
+      `Polygon.ShapeRate.curve_rate, `Polygon.ShapeRate.curve_expansion,
+      `Polygon.ShapeRate.geometric_jet_span,
       `Polygon.two_mode_diameter, `Polygon.Trials.Slab.sharp_minimum_width, `Polygon.two_mode_compact,
       `Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets,
       `Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary,
@@ -46,5 +48,3 @@ def main : IO Unit := do
     let some rebuilt := kernel.find? name | throw (IO.userError s!"Missing after replay {name}")
     unless rebuilt.type == original.type do throw (IO.userError s!"Changed type after replay {name}")
   IO.println s!"Kernel replay into mathlib succeeded, including {goal}."
-
-
