@@ -2743,3 +2743,25 @@ import Polygon
 #print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.travelling_phase
 #print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.travelling_trace
 #print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.truncated_of_mobile_charts
+
+-- Direct geometric excess estimate and physical registration.
+#check Polygon.Transfer.NormalForm.Sectors.Mesh.Overfull.rate
+#check Polygon.Transfer.NormalForm.Sectors.hexagon_registered_trace
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.before_family_ray
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.actual_front_decay
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.actual_back_decay
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.lifted_family
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.screen_packet_jets
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.wall_screen_tail
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.screen_family
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.screen_actions
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.actual_screen_decay
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.backTest
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.back_pinned_reduction
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.back_adjacent
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.back_truncation
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.back_slot_rate
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.ClearMesh.shrink
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.no_origin
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.measured_difference
+#print axioms Polygon.Transfer.NormalForm.Sectors.hexagon_registered_trace

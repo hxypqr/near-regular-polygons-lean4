@@ -35,12 +35,12 @@ mathlib 520045ab14e26149ee970e2e617ca04b09bde5d6
 Local build used a path override for the cached checkout of the pinned mathlib.
 The repository uses a portable manifest. Cache and build products are excluded.
 
-Build passed for 3208 project modules including Polygon.
+Build passed for 3217 project modules including Polygon.
 CheckMain.lean passed for the ten directly quantified examples.
-Audit passed for 2296 selected theorem statements.
+Audit passed for 2314 selected theorem statements.
 Axiom dependency union = propext, Classical.choice, Quot.sound
 Kernel replay into a mathlib-only environment passed.
-38726 logical declarations were checked. 65 generated executable
+38763 logical declarations were checked. 65 generated executable
 recursion helpers were omitted by Replay.lean.
 
 Independent Python check of the six hexagon blocks passed.
@@ -735,7 +735,7 @@ fun {n r k} [NeZero n] [NeZero r] {R} {hn} {hR} {B} {P} {Y} {Z} {C D} {ι} {ℓ}
     Polygon.Transfer.NormalForm.Sectors.Isolated E →
       ∀ (w : Y.SlotWord (T E)),
         (∀ (i : Fin ((T E).degree + 1)), ¬Y.nearTip ℓ (w i)) →
-          if w ∈ F.kept hc hd ℓ x E then
+          if w ∈ Polygon.Transfer.NormalForm.Sectors.Mobile.kept Y Z r ℓ E then
             ∃ q V,
               (∀ (i : Fin q), (V i).c.S = T E ∧ (V i).c.w ≍ w) ∧
                 (Polygon.Hexagon.Packet.Rate (↑r / 2 - 3 / 4) fun h s =>
@@ -750,28 +750,16 @@ def Polygon.Transfer.NormalForm.Sectors.Mesh.Overfull : {n : ℕ} →
         {hR : Polygon.Regular n R} →
           {L : ℝ} →
             {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR L} →
-              {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} →
-                {Z : Polygon.Transfer.NormalForm.Cone.Slab} →
-                  {C D : Polygon.Transfer.Cutoff} →
-                    Polygon.Transfer.NormalForm.Sectors.Mobile Y Z →
-                      (S : Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)) →
-                        Y.SlotWord S →
-                          Polygon.Hexagon.Packet.Away C →
-                            Polygon.Hexagon.Packet.Away D → ↥(Polygon.OrbitMark.space n) → ℕ → Prop :=
-fun {n} [NeZero n] {R} {hn} {hR} {L} {P} {Y} {Z} {C D} F S w hc hd x r =>
+              (Y : Polygon.Transfer.NormalForm.Sectors.Mesh P) →
+                Polygon.Transfer.NormalForm.Cone.Slab →
+                  (S : Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)) → Y.SlotWord S → ℕ → Prop :=
+fun {n} [NeZero n] {R} {hn} {hR} {L} {P} Y Z S w r =>
   ∃ m,
     r = m + 3 ∧
       ∃ A,
-        ∃ (ha : A.card = m + 4),
+        A.card = m + 4 ∧
           (∀ j ∈ A, Y.Shielded Z S w j) ∧
-            (∀ j ∈ A, j + 1 ∉ A) ∧
-              Polygon.Transfer.NormalForm.Sectors.Confined Y.A P.radius (P.t + P.t) Z ∧
-                ∃ b a,
-                  0 < b ∧
-                    b ≤ a ∧
-                      Polygon.Transfer.NormalForm.Sectors.Mesh.InBandPass C D b a ∧
-                        Polygon.Transfer.NormalForm.Sectors.Mesh.FoldedTests F S w ha hc hd x b a
-                          (Polygon.Transfer.NormalForm.target (m + 3) + 1 + 2)
+            (∀ j ∈ A, j + 1 ∉ A) ∧ Polygon.Transfer.NormalForm.Sectors.Confined Y.A P.radius (P.t + P.t) Z
 def Polygon.Transfer.Shear.Core.Arms.MobileData : {n : ℕ} →
   [inst : NeZero n] →
     {K : Polygon.Body} →
@@ -801,17 +789,71 @@ def Polygon.Transfer.NormalForm.Sectors.HexCover : {R : Polygon.Body} → 3 ≤ 
 fun {R} hn hR =>
   ∀ (j : Fin 12), Polygon.Transfer.NormalForm.Sectors.ChartCover hn hR (Polygon.Hexagon.Physical.family ⋯)
 
+Geometric excess bound and physical registration
+Polygon.Transfer.NormalForm.Sectors.Mesh.Overfull.rate {n : ℕ} [NeZero n] {R : Polygon.Body} {hn : 3 ≤ n}
+  {hR : Polygon.Regular n R} {L ℓ : ℝ} {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR L}
+  {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} {Z : Polygon.Transfer.NormalForm.Cone.Slab}
+  {S : Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)} {w : Y.SlotWord S} {C D : Polygon.Transfer.Cutoff}
+  {r : ℕ} {ι : Type} (h₅ : 5 ≤ n) (F : Polygon.Transfer.NormalForm.Sectors.Mobile Y Z) (hw : w ∈ Y.surviving ℓ Z S)
+  (hof : Y.Overfull Z S w r) (hc : Polygon.Hexagon.Packet.Away C) (hd : Polygon.Hexagon.Packet.Spectral.Surrounds D C)
+  (x : ↥(Polygon.OrbitMark.space n)) (b : HilbertBasis ι ℂ ↥Polygon.Hexagon.Packet.Spectral.Ambient) :
+  Polygon.Hexagon.Packet.Rate (↑r / 2 - 3 / 4) fun h s =>
+    Polygon.Hexagon.Packet.Spectral.spatialTrace b (F.product (h • s • x) hc ⋯ h S w)
+Polygon.Transfer.NormalForm.Sectors.hexagon_registered_trace {R : Polygon.Body} (hn : 3 ≤ 6) (hR : Polygon.Regular 6 R)
+  (j : Fin 12) {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε) :
+  let B := Polygon.Hexagon.Physical.family ⋯;
+  ∃ P,
+    ∃ (_ : P.t + P.t < δ) (ht : P.t < 1),
+      ∃ ℓ,
+        ∃ (_ : 0 < ℓ),
+          ∃ Y Z F,
+            ∃ (_ : 4 * Y.ε ≤ ℓ) (_ : Y.ClearMesh ℓ) (_ : Y.ShortPair Z ε) (_ : Z.Supported) (_ :
+              Polygon.Transfer.NormalForm.Sectors.Confined Y.A P.radius (P.t + P.t) Z),
+              ∃ T A C D,
+                ∃ (hc : Polygon.Hexagon.Packet.Away C) (hd :
+                  Polygon.Hexagon.Packet.Spectral.Surrounds D (Polygon.Transfer.NormalForm.adjusted B hc)),
+                  (∀ (a : Polygon.Hexagon.Packet.Spectral.Window.TimeSlot) (u : ℝ),
+                      (Polygon.Hexagon.Packet.Spectral.Window.TimeSlot.bandpass
+                                  (Polygon.Transfer.NormalForm.adjusted B hc) D a).band.weight
+                            u ≠
+                          0 →
+                        dist u 1 < ε) ∧
+                    ∀ {ι : Type} (b : HilbertBasis ι ℂ ↥Polygon.Hexagon.Packet.Spectral.Ambient)
+                      (x : ↥(Polygon.OrbitMark.space 6)),
+                      Polygon.Hexagon.Packet.Rate (3 / 2 - 3 / 4) fun h s =>
+                        B.unscaled C hn hR h (s • x) - h ^ (3 / 2 - 1) • B.geometric C h (s • x) -
+                          (F.trimmed b ℓ T ⋯ ⋯ x 3 h s -
+                            h ^ (3 / 2 - 1) •
+                              ∑ S ∈ Polygon.Transfer.NormalForm.Sectors.isolatedSets P.n,
+                                ∑ E ∈ S.powerset,
+                                  (-1) ^ (S \ E).card *
+                                    ∑ w,
+                                      Polygon.Transfer.NormalForm.Sectors.Mobile.amount B F A.ordered (A.origins Y ht) C
+                                        x E w s)
+
 Transitive dependency checks
-Polygon.mobile_complete: 21500 constants in 2343 modules
+Polygon.Transfer.NormalForm.Sectors.hexagon_registered_trace: 6875 constants in 1005 modules
+  uses Polygon.Transfer.NormalForm.Sectors.Mobile.amount_sum
   uses Polygon.Transfer.NormalForm.Sectors.Mobile.observed_trimmed
-  uses Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_slot_rate
+  uses Polygon.Transfer.NormalForm.Sectors.HexCurve.family_curves
+  uses Polygon.Transfer.NormalForm.Sectors.mobile_double_meshes
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.backTest
+Polygon.mobile_complete: 21698 constants in 2390 modules
+  uses Polygon.Transfer.NormalForm.Sectors.Mobile.observed_trimmed
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.back_slot_rate
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.backTest
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.actual_screen_decay
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.actual_front_decay
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.screen_family
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.wall_screen_tail
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.lifted_family
   uses Polygon.Transfer.NormalForm.Sectors.Mesh.open_stationary
   uses Polygon.Transfer.NormalForm.Sectors.Mesh.Center.Valid.mass_rate
   uses Polygon.Transfer.NormalForm.Sectors.Mobile.signed_integral
   uses Polygon.Transfer.NormalForm.Sectors.Mobile.amount_sum
   uses Polygon.Transfer.CircuitFamily.frozen_error
   uses Polygon.two_mode_diameter
-Polygon.hexagon_mobile_complete: 21501 constants in 2343 modules
+Polygon.hexagon_mobile_complete: 21699 constants in 2390 modules
   uses Polygon.Transfer.NormalForm.Sectors.Mobile.symbol_sum
 Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_slot_rate: 5181 constants in 775 modules
   uses Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_initial_pairs
@@ -3156,5 +3198,23 @@ Polygon.Transfer.NormalForm.Sectors.HexSamples.mobile_phase
 Polygon.Transfer.NormalForm.Sectors.HexSamples.travelling_phase
 Polygon.Transfer.NormalForm.Sectors.HexSamples.travelling_trace
 Polygon.Transfer.NormalForm.Sectors.HexSamples.truncated_of_mobile_charts
+Polygon.Transfer.NormalForm.Sectors.Mesh.before_family_ray
+Polygon.Transfer.NormalForm.Sectors.Mesh.actual_front_decay
+Polygon.Transfer.NormalForm.Sectors.Mesh.actual_back_decay
+Polygon.Transfer.NormalForm.Sectors.Mesh.lifted_family
+Polygon.Transfer.NormalForm.Sectors.Mesh.screen_packet_jets
+Polygon.Transfer.NormalForm.Sectors.Mesh.wall_screen_tail
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.screen_family
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.screen_actions
+Polygon.Transfer.NormalForm.Sectors.Mesh.actual_screen_decay
+Polygon.Transfer.NormalForm.Sectors.Mesh.backTest
+Polygon.Transfer.NormalForm.Sectors.Mesh.back_pinned_reduction
+Polygon.Transfer.NormalForm.Sectors.Mesh.back_adjacent
+Polygon.Transfer.NormalForm.Sectors.Mesh.back_truncation
+Polygon.Transfer.NormalForm.Sectors.Mesh.back_slot_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.ClearMesh.shrink
+Polygon.Transfer.NormalForm.Sectors.HexSamples.no_origin
+Polygon.Transfer.NormalForm.Sectors.Mobile.measured_difference
+Polygon.Transfer.NormalForm.Sectors.hexagon_registered_trace
 Polygon.Transfer.Shear.Spelling.reduced_reduce
 Polygon.Transfer.Shear.Spelling.clean_fixed

@@ -22,8 +22,16 @@ def main : IO Unit := do
   let uniform := `Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.ProfileDisk.rapid_family
   let stationary := `Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary
   let plans : Array (Name × List Name) := #[
+    (`Polygon.Transfer.NormalForm.Sectors.hexagon_registered_trace, [`Polygon.Transfer.NormalForm.Sectors.Mobile.amount_sum, `Polygon.Transfer.NormalForm.Sectors.Mobile.observed_trimmed,
+      `Polygon.Transfer.NormalForm.Sectors.HexCurve.family_curves, `Polygon.Transfer.NormalForm.Sectors.mobile_double_meshes, `Polygon.Transfer.NormalForm.Sectors.Mesh.backTest]),
     (`Polygon.mobile_complete, [`Polygon.Transfer.NormalForm.Sectors.Mobile.observed_trimmed,
-      `Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_slot_rate,
+      `Polygon.Transfer.NormalForm.Sectors.Mesh.back_slot_rate,
+      `Polygon.Transfer.NormalForm.Sectors.Mesh.backTest,
+      `Polygon.Transfer.NormalForm.Sectors.Mesh.actual_screen_decay,
+      `Polygon.Transfer.NormalForm.Sectors.Mesh.actual_front_decay,
+      `Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.screen_family,
+      `Polygon.Transfer.NormalForm.Sectors.Mesh.wall_screen_tail,
+      `Polygon.Transfer.NormalForm.Sectors.Mesh.lifted_family,
       `Polygon.Transfer.NormalForm.Sectors.Mesh.open_stationary,
       `Polygon.Transfer.NormalForm.Sectors.Mesh.Center.Valid.mass_rate,
       `Polygon.Transfer.NormalForm.Sectors.Mobile.signed_integral,

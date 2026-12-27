@@ -1644,6 +1644,7 @@ import Polygon.OrbitMobileMassHex
 import Polygon.OrbitMobileMassIntegral
 import Polygon.OrbitMobileMassShift
 import Polygon.OrbitMobileOrigin
+import Polygon.OrbitMobilePhysical
 import Polygon.OrbitMobileReject
 import Polygon.OrbitMobileStationary
 import Polygon.OrbitMobileSymbols
@@ -1654,6 +1655,11 @@ import Polygon.OrbitMobileTraceMerge
 import Polygon.OrbitMobileTracePruned
 import Polygon.OrbitMobileTraceRapid
 import Polygon.OrbitMobileTraceShort
+import Polygon.OrbitPacketBefore
+import Polygon.OrbitPacketBeforeAction
+import Polygon.OrbitPacketBeforeFamily
+import Polygon.OrbitPacketBeforeScreen
+import Polygon.OrbitPacketBeforeWall
 import Polygon.OrbitPacketBridge
 import Polygon.OrbitPacketBridgeActive
 import Polygon.OrbitPacketBridgeAdjacent
@@ -1667,10 +1673,13 @@ import Polygon.OrbitPacketBridgePassage
 import Polygon.OrbitPacketBridgeRate
 import Polygon.OrbitPacketBridgeReduction
 import Polygon.OrbitPacketBridgeSchur
+import Polygon.OrbitPacketDirect
+import Polygon.OrbitPacketDirectRate
 import Polygon.OrbitPacketFinish
 import Polygon.OrbitPacketFinishAction
 import Polygon.OrbitPacketFinishImages
 import Polygon.OrbitPacketSlice
+import Polygon.OrbitPacketWindows
 import Polygon.OrbitPoleBudget
 import Polygon.OrbitRayUnique
 import Polygon.OrbitReynolds

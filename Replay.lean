@@ -37,7 +37,8 @@ def main : IO Unit := do
       `Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets,
       `Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary,
       `Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_screen_packet,
-      `Polygon.mobile_complete, `Polygon.hexagon_mobile_complete, `Polygon.Transfer.CircuitFamily.frozen_error] do
+      `Polygon.mobile_complete, `Polygon.hexagon_mobile_complete, `Polygon.Transfer.CircuitFamily.frozen_error,
+      `Polygon.Transfer.NormalForm.Sectors.Mesh.backTest, `Polygon.Transfer.NormalForm.Sectors.hexagon_registered_trace] do
     unless pending.contains endpoint do throw (IO.userError s!"Missing endpoint {endpoint}")
   IO.println s!"Replaying {pending.size} logical declarations from {modules} modules, excluding {helpers} generated helpers."
   let base ← importModules #[{module := `Mathlib}] {} 0
