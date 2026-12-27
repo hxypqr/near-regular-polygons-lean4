@@ -129,3 +129,20 @@ example [NeZero n] (hn : 3 ≤ n) (hR : Regular n R)
 #print axioms Polygon.ShapeRate.curve_rate
 #print axioms Polygon.ShapeRate.curve_expansion
 #print axioms Polygon.ShapeRate.geometric_jet_span
+
+-- Conditional on the local smooth covers, with no rank assumption.
+example [NeZero n] (hn : 5 ≤ n) (hR : Regular n R) (hb : 0 < b)
+    (hw : ∀ e : n = 6, Transfer.NormalForm.Sectors.HexCover (by decide) (e ▸ hR : Regular 6 R))
+    (hg : ∀ (h₅ : 5 ≤ n) (h₆ : n ≠ 6), Transfer.Shear.Core.Arms.MobileData h₅ h₆
+      (Transfer.Shear.Core.Arms.physicalWords_spec h₅) (by omega) hR) :
+    ∃ t : Fin (4*n) → ℝ, Function.Injective t ∧ (∀ i, t i ∈ Ioo 0 b) ∧
+    ∃ J : ℕ, 0 < J ∧ ∃ r C : ℝ, 0 < r ∧ 0 < C ∧
+    ∀ P K : Body, NGon n P → gap P R < r → ∀ δ : ℝ, 0 ≤ δ → δ ≤ r →
+      ((∀ i, |heat P (t i) - heat K (t i)| ≤ δ) ∨
+       (∀ j < J, |eigen P j - eigen K j| ≤ δ)) →
+    ∃ e : Plane ≃ᵢ Plane, hausdorffDist (e '' P.pts) K.pts ≤ C * δ^(1/(n:ℝ)) := by
+  obtain ⟨t,hi,ht,J,hJ,h⟩ := (mobile_complete (by omega) hR hb hw hg).2.1
+  exact ⟨t,hi,ht,J,hJ,h _ (sharp_exponent hn)⟩
+
+#print axioms Polygon.mobile_complete
+#print axioms Polygon.hexagon_mobile_complete

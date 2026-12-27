@@ -22,6 +22,17 @@ def main : IO Unit := do
   let uniform := `Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.ProfileDisk.rapid_family
   let stationary := `Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary
   let plans : Array (Name × List Name) := #[
+    (`Polygon.mobile_complete, [`Polygon.Transfer.NormalForm.Sectors.Mobile.observed_trimmed,
+      `Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_slot_rate,
+      `Polygon.Transfer.NormalForm.Sectors.Mesh.open_stationary,
+      `Polygon.Transfer.NormalForm.Sectors.Mesh.Center.Valid.mass_rate,
+      `Polygon.Transfer.NormalForm.Sectors.Mobile.signed_integral,
+      `Polygon.Transfer.NormalForm.Sectors.Mobile.amount_sum,
+      `Polygon.Transfer.CircuitFamily.frozen_error, `Polygon.two_mode_diameter]),
+    (`Polygon.hexagon_mobile_complete, [`Polygon.Transfer.NormalForm.Sectors.Mobile.symbol_sum]),
+    (`Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_slot_rate,
+      [`Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_initial_pairs,
+       `Polygon.Transfer.NormalForm.Sectors.Mesh.passage_scaled]),
     (`Polygon.triangle_germs, [analytic, minimal, intrinsic]),
     (`Polygon.square_germs, [analytic, minimal, intrinsic]),
     (`Polygon.block_germs, [analytic, minimal, intrinsic]),

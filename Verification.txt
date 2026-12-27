@@ -16,6 +16,8 @@ Unconditional low-order results and auxiliary estimates within their stated doma
   Polygon.square_exact_range
   Polygon.joint_corner_counterexample (obstruction at every order)
 Conditional high-order reductions
+  Polygon.mobile_complete    needs HexCover at six and Arms.MobileData otherwise
+  Polygon.hexagon_mobile_complete needs HexCover
   Polygon.block_germs        same wave inputs as Polygon.block_complete
   Polygon.HeatJetSpan.axis_span requires AxisAt through the requested degree
                              for n >= 5 other than six
@@ -33,12 +35,12 @@ mathlib 520045ab14e26149ee970e2e617ca04b09bde5d6
 Local build used a path override for the cached checkout of the pinned mathlib.
 The repository uses a portable manifest. Cache and build products are excluded.
 
-Build passed for 3170 project modules including Polygon.
-CheckMain.lean passed for the nine directly quantified examples.
-Audit passed for 2259 selected theorem statements.
+Build passed for 3208 project modules including Polygon.
+CheckMain.lean passed for the ten directly quantified examples.
+Audit passed for 2296 selected theorem statements.
 Axiom dependency union = propext, Classical.choice, Quot.sound
 Kernel replay into a mathlib-only environment passed.
-38289 logical declarations were checked. 65 generated executable
+38726 logical declarations were checked. 65 generated executable
 recursion helpers were omitted by Replay.lean.
 
 Independent Python check of the six hexagon blocks passed.
@@ -49,6 +51,9 @@ The final column in each row is the determinant modulo 10009.
 4 85 50 38 12 5147
 5 217 116 108 8 6168
 6 509 272 271 1 4902
+
+Independent integer itinerary check
+Verified 42 hexagon words with 99606 ordinary impacts using integers.
 
 Floating-point regression of the proposed two-arm reflection sequences
 Matched 162 paths with 1583703 collisions.
@@ -676,7 +681,141 @@ def Polygon.JetSpan.TraceExpansion.{u_1} : {E : Type u_1} →
 fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] J a b c d =>
   (fun t => J t - (t⁻¹ • a + (√t)⁻¹ • b + c)) =O[nhdsWithin 0 (Set.Ioi 0)] fun t => Real.exp (-d / t)
 
+Moving-gate comparison and pending hypotheses
+Polygon.mobile_complete {n : ℕ} {R : Polygon.Body} {b : ℝ} [NeZero n] (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (hb : 0 < b) (hw : ∀ (e : n = 6), Polygon.Transfer.NormalForm.Sectors.HexCover ⋯ ⋯)
+  (hg : ∀ (h₅ : 5 ≤ n) (h₆ : n ≠ 6), Polygon.Transfer.Shear.Core.Arms.MobileData h₅ h₆ ⋯ hn hR) :
+  Polygon.InverseConclusions n R (4 * n) b
+Polygon.hexagon_mobile_complete {R : Polygon.Body} {b : ℝ} (hR : Polygon.Regular 6 R) (hb : 0 < b)
+  (hw : Polygon.Transfer.NormalForm.Sectors.HexCover ⋯ hR) : Polygon.InverseConclusions 6 R 24 b
+def Polygon.Transfer.NormalForm.Sectors.ChartCover : {n r k : ℕ} →
+  [inst : NeZero n] →
+    [inst_1 : NeZero r] →
+      {R : Polygon.Body} → 3 ≤ n → Polygon.Regular n R → Polygon.Transfer.CircuitFamily n r k → Prop :=
+fun {n r k} [NeZero n] [NeZero r] {R} hn hR B =>
+  ∃ C,
+    ∃ (hc : Polygon.Hexagon.Packet.Away C),
+      ∃ D,
+        ∃ (hd : Polygon.Hexagon.Packet.Spectral.Surrounds D (Polygon.Transfer.NormalForm.adjusted B hc)),
+          ∃ P Y Z F ℓ,
+            ∃ (_ : Y.ClearMesh ℓ),
+              ∃ ι b,
+                ∀ (T : Finset (Fin (P.n + 1)) → Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1))
+                  (H :
+                    (E : Finset (Fin (P.n + 1))) →
+                      Polygon.Transfer.NormalForm.Sectors.Isolated E →
+                        Polygon.Transfer.NormalForm.Sectors.Synced E (T E)),
+                  ∃ A, ∀ (x : ↥(Polygon.OrbitMark.space n)) (U : (c : Y.Center) → c.Box), F.Symbols H A b hc hd x U
+def Polygon.Transfer.NormalForm.Sectors.Mobile.Symbols : {n r k : ℕ} →
+  [inst : NeZero n] →
+    [inst_1 : NeZero r] →
+      {R : Polygon.Body} →
+        {hn : 3 ≤ n} →
+          {hR : Polygon.Regular n R} →
+            {B : Polygon.Transfer.CircuitFamily n r k} →
+              {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR B.L} →
+                {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} →
+                  {Z : Polygon.Transfer.NormalForm.Cone.Slab} →
+                    {C D : Polygon.Transfer.Cutoff} →
+                      {ι : Type} →
+                        {ℓ : ℝ} →
+                          {T : Finset (Fin (P.n + 1)) → Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)} →
+                            Polygon.Transfer.NormalForm.Sectors.Mobile Y Z →
+                              ((E : Finset (Fin (P.n + 1))) →
+                                  Polygon.Transfer.NormalForm.Sectors.Isolated E →
+                                    Polygon.Transfer.NormalForm.Sectors.Synced E (T E)) →
+                                Polygon.Transfer.NormalForm.Sectors.Mobile.Origins B Y ℓ →
+                                  HilbertBasis ι ℂ ↥Polygon.Hexagon.Packet.Spectral.Ambient →
+                                    (hc : Polygon.Hexagon.Packet.Away C) →
+                                      Polygon.Hexagon.Packet.Spectral.Surrounds D
+                                          (Polygon.Transfer.NormalForm.adjusted B hc) →
+                                        ↥(Polygon.OrbitMark.space n) → ((c : Y.Center) → c.Box) → Prop :=
+fun {n r k} [NeZero n] [NeZero r] {R} {hn} {hR} {B} {P} {Y} {Z} {C D} {ι} {ℓ} {T} F H A b hc hd x U =>
+  ∀ (E : Finset (Fin (P.n + 1))),
+    Polygon.Transfer.NormalForm.Sectors.Isolated E →
+      ∀ (w : Y.SlotWord (T E)),
+        (∀ (i : Fin ((T E).degree + 1)), ¬Y.nearTip ℓ (w i)) →
+          if w ∈ F.kept hc hd ℓ x E then
+            ∃ q V,
+              (∀ (i : Fin q), (V i).c.S = T E ∧ (V i).c.w ≍ w) ∧
+                (Polygon.Hexagon.Packet.Rate (↑r / 2 - 3 / 4) fun h s =>
+                    F.localTrace b hc hd x E w h s - ∑ i, (V i).mass h s) ∧
+                  ∀ s ∈ Set.Icc 0 1,
+                    ∑ i, (V i).value s = Polygon.Transfer.NormalForm.Sectors.Mobile.amount B F H A C x E w s
+          else ∀ s ∈ Set.Icc 0 1, Polygon.Transfer.NormalForm.Sectors.Mobile.amount B F H A C x E w s = 0
+def Polygon.Transfer.NormalForm.Sectors.Mesh.Overfull : {n : ℕ} →
+  [inst : NeZero n] →
+    {R : Polygon.Body} →
+      {hn : 3 ≤ n} →
+        {hR : Polygon.Regular n R} →
+          {L : ℝ} →
+            {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR L} →
+              {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} →
+                {Z : Polygon.Transfer.NormalForm.Cone.Slab} →
+                  {C D : Polygon.Transfer.Cutoff} →
+                    Polygon.Transfer.NormalForm.Sectors.Mobile Y Z →
+                      (S : Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)) →
+                        Y.SlotWord S →
+                          Polygon.Hexagon.Packet.Away C →
+                            Polygon.Hexagon.Packet.Away D → ↥(Polygon.OrbitMark.space n) → ℕ → Prop :=
+fun {n} [NeZero n] {R} {hn} {hR} {L} {P} {Y} {Z} {C D} F S w hc hd x r =>
+  ∃ m,
+    r = m + 3 ∧
+      ∃ A,
+        ∃ (ha : A.card = m + 4),
+          (∀ j ∈ A, Y.Shielded Z S w j) ∧
+            (∀ j ∈ A, j + 1 ∉ A) ∧
+              Polygon.Transfer.NormalForm.Sectors.Confined Y.A P.radius (P.t + P.t) Z ∧
+                ∃ b a,
+                  0 < b ∧
+                    b ≤ a ∧
+                      Polygon.Transfer.NormalForm.Sectors.Mesh.InBandPass C D b a ∧
+                        Polygon.Transfer.NormalForm.Sectors.Mesh.FoldedTests F S w ha hc hd x b a
+                          (Polygon.Transfer.NormalForm.target (m + 3) + 1 + 2)
+def Polygon.Transfer.Shear.Core.Arms.MobileData : {n : ℕ} →
+  [inst : NeZero n] →
+    {K : Polygon.Body} →
+      {W : Bool → Polygon.OrbitMark.Closing.Word ↥(Polygon.OrbitMark.space n)} →
+        5 ≤ n →
+          n ≠ 6 →
+            (∀ (c : Bool), Polygon.Transfer.Shear.Core.Arms.Realized c (W c)) → 3 ≤ n → Polygon.Regular n K → Prop :=
+fun {n} [NeZero n] {K} {W} h₅ h₆ H hn hK =>
+  ∀ (d : ℕ),
+    0 < d →
+      d ≤ n →
+        ∀ (T : Polygon.Transfer.Shear.Core.Layout n (4 * (d * n) + 3)),
+          T.chord = Polygon.Transfer.Shear.Core.chordAt n d →
+            (T.start = fun x => 0) →
+              ∀
+                (S :
+                  Polygon.Transfer.Shear.Selection n (Polygon.Transfer.Shear.Axis.canonical h₅).available
+                    (Fin (4 * (d * n) + 3))),
+                S.F = Polygon.Transfer.Shear.Core.Arms.labels h₅ h₆ hK H T →
+                  ∀ {k : ℕ} (O : Fin k → Polygon.Transfer.Shear.Order n (4 * (d * n) + 3) (Fin (4 * (d * n) + 3)))
+                    (hk : 0 < k) (hg : ∀ (i : Fin k), (O i).legal S.F),
+                    Polygon.Transfer.Shear.Core.Complete S.F O →
+                      ∀ (a : Polygon.Transfer.Shear.IsolatedWindow h₅ hK S O),
+                        Polygon.Transfer.NormalForm.Sectors.ChartCover hn hK
+                          (Polygon.Transfer.Shear.Order.family O S h₅ ⋯ hk hg)
+def Polygon.Transfer.NormalForm.Sectors.HexCover : {R : Polygon.Body} → 3 ≤ 6 → Polygon.Regular 6 R → Prop :=
+fun {R} hn hR =>
+  ∀ (j : Fin 12), Polygon.Transfer.NormalForm.Sectors.ChartCover hn hR (Polygon.Hexagon.Physical.family ⋯)
+
 Transitive dependency checks
+Polygon.mobile_complete: 21500 constants in 2343 modules
+  uses Polygon.Transfer.NormalForm.Sectors.Mobile.observed_trimmed
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_slot_rate
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.open_stationary
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.Center.Valid.mass_rate
+  uses Polygon.Transfer.NormalForm.Sectors.Mobile.signed_integral
+  uses Polygon.Transfer.NormalForm.Sectors.Mobile.amount_sum
+  uses Polygon.Transfer.CircuitFamily.frozen_error
+  uses Polygon.two_mode_diameter
+Polygon.hexagon_mobile_complete: 21501 constants in 2343 modules
+  uses Polygon.Transfer.NormalForm.Sectors.Mobile.symbol_sum
+Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_slot_rate: 5181 constants in 775 modules
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_initial_pairs
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.passage_scaled
 Polygon.triangle_germs: 7772 constants in 735 modules
   uses Polygon.HeatSample.ae_germs_on
   uses Polygon.HeatSample.minimal_card
@@ -2980,5 +3119,42 @@ Polygon.ShapeRate.curve_functional
 Polygon.ShapeRate.curve_rate
 Polygon.ShapeRate.curve_expansion
 Polygon.ShapeRate.geometric_jet_span
+Polygon.mobile_complete
+Polygon.hexagon_mobile_complete
+Polygon.Transfer.CircuitFamily.frozen_error
+Polygon.Transfer.Shear.Core.Arms.MobileData.catalogs
+Polygon.Transfer.NormalForm.Sectors.ChartCover.approximation
+Polygon.Transfer.NormalForm.Sectors.HexCover.expansion
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.view_scaled
+Polygon.Transfer.NormalForm.Sectors.Mesh.passage_scaled
+Polygon.Transfer.NormalForm.Sectors.Mesh.active_passage_pair
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.interior_factors
+Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_initial_pairs
+Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_slot_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.passage_actions
+Polygon.Transfer.NormalForm.Sectors.Mesh.GateImages.folded
+Polygon.Transfer.NormalForm.Sectors.Mesh.open_stationary
+Polygon.Transfer.NormalForm.Sectors.Mesh.atlas
+Polygon.Transfer.NormalForm.Sectors.Mesh.Center.Valid.lead_bound
+Polygon.Transfer.NormalForm.Sectors.Mesh.Center.Valid.mass_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.Piece.estimate
+Polygon.Transfer.NormalForm.Sectors.Mobile.band_trace
+Polygon.Transfer.NormalForm.Sectors.Mobile.observed_trace
+Polygon.Transfer.NormalForm.Sectors.Mobile.slot_trace
+Polygon.Transfer.NormalForm.Sectors.Mobile.slot_full
+Polygon.Transfer.NormalForm.Sectors.Mobile.product_restricted
+Polygon.Transfer.NormalForm.Sectors.Mobile.observed_pruned
+Polygon.Transfer.NormalForm.Sectors.Mobile.observed_trimmed
+Polygon.Transfer.NormalForm.Sectors.Mesh.Overfull.rate
+Polygon.Transfer.NormalForm.Sectors.Mobile.registered_signed
+Polygon.Transfer.NormalForm.Sectors.Mobile.signed_integral
+Polygon.Transfer.NormalForm.Sectors.Mobile.registered_density_sum
+Polygon.Transfer.NormalForm.Sectors.Mobile.amount_sum
+Polygon.Transfer.NormalForm.Sectors.Mobile.symbol_rate
+Polygon.Transfer.NormalForm.Sectors.Mobile.symbol_sum
+Polygon.Transfer.NormalForm.Sectors.HexSamples.mobile_phase
+Polygon.Transfer.NormalForm.Sectors.HexSamples.travelling_phase
+Polygon.Transfer.NormalForm.Sectors.HexSamples.travelling_trace
+Polygon.Transfer.NormalForm.Sectors.HexSamples.truncated_of_mobile_charts
 Polygon.Transfer.Shear.Spelling.reduced_reduce
 Polygon.Transfer.Shear.Spelling.clean_fixed

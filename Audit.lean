@@ -2697,3 +2697,49 @@ import Polygon
 #print axioms Polygon.ShapeRate.curve_rate
 #print axioms Polygon.ShapeRate.curve_expansion
 #print axioms Polygon.ShapeRate.geometric_jet_span
+
+-- Moving traces, smooth symbols, and conditional chart assembly.
+#check Polygon.mobile_complete
+#check Polygon.hexagon_mobile_complete
+#print Polygon.Transfer.NormalForm.Sectors.ChartCover
+#print Polygon.Transfer.NormalForm.Sectors.Mobile.Symbols
+#print Polygon.Transfer.NormalForm.Sectors.Mesh.Overfull
+#print Polygon.Transfer.Shear.Core.Arms.MobileData
+#print Polygon.Transfer.NormalForm.Sectors.HexCover
+#print axioms Polygon.mobile_complete
+#print axioms Polygon.hexagon_mobile_complete
+#print axioms Polygon.Transfer.CircuitFamily.frozen_error
+#print axioms Polygon.Transfer.Shear.Core.Arms.MobileData.catalogs
+#print axioms Polygon.Transfer.NormalForm.Sectors.ChartCover.approximation
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexCover.expansion
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.view_scaled
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.passage_scaled
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.active_passage_pair
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.interior_factors
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_initial_pairs
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_slot_rate
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.passage_actions
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.GateImages.folded
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.open_stationary
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.atlas
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.Center.Valid.lead_bound
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.Center.Valid.mass_rate
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.Piece.estimate
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.band_trace
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.observed_trace
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.slot_trace
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.slot_full
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.product_restricted
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.observed_pruned
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.observed_trimmed
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.Overfull.rate
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.registered_signed
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.signed_integral
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.registered_density_sum
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.amount_sum
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.symbol_rate
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.symbol_sum
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.mobile_phase
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.travelling_phase
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.travelling_trace
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.truncated_of_mobile_charts

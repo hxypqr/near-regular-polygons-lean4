@@ -4,9 +4,9 @@ A Lean 4 formalization in progress, based on Xiyu Hu, [We Can Hear the Shape of 
 
 ## Verified scope
 
-Start with [CheckMain.lean](CheckMain.lean) to see the quantifiers, including the arbitrary convex competitor, without expanding project definitions. Lean checks all nine examples directly against the imported results.
+Start with [CheckMain.lean](CheckMain.lean) to see the quantifiers, including the arbitrary convex competitor, without expanding project definitions. Lean checks all ten examples directly against the imported results.
 
-Start with [HeatSpectrumTheorem](Polygon/HeatSpectrumTheorem.lean) for the unconditional results at low orders and [HeatSpectrumBlocks](Polygon/HeatSpectrumBlocks.lean) for the current conditional theorem in general. The reference has unit side length. The first domain is a convex n-gon close to that reference modulo rigid motions. The second domain can be **any planar convex body**, with no closeness assumption for the positive results.
+Start with [HeatSpectrumTheorem](Polygon/HeatSpectrumTheorem.lean) for the unconditional results at low orders and [HeatSpectrumMobile](Polygon/HeatSpectrumMobile.lean) for the conditional result at high orders. The reference has unit side length. The first domain is a convex n-gon close to that reference modulo rigid motions. The second domain can be **any planar convex body**, with no closeness assumption for the positive results.
 
 | Order | Unconditional theorem | Sufficient distinct heat times | Exact positive stability range |
 | --- | --- | --- | --- |
@@ -19,10 +19,23 @@ Start with [HeatSpectrumTheorem](Polygon/HeatSpectrumTheorem.lean) for the uncon
 
 **Orders n ≥ 5 remain conditional.** [rank_complete](Polygon/HeatSpectrumTheorem.lean) gives the full conclusion with 4n times and α = 1/n from `RankInput`. [block_complete](Polygon/HeatSpectrumBlocks.lean) gives a sufficient pair of spatial estimates for that rank. The theorem for the exactly regular reference is unconditional at every order.
 
+The earlier block route has the following inputs.
+
 | Orders | Hypothesis in Lean | Remaining construction |
 | --- | --- | --- |
 | 6 | [HexBlockComparison](Polygon/OrbitHexWindowExactBlocks.lean) | Compare the grouped truncated images with the explicit circuit density times the measured mask integral for each occupied or stationary label. |
 | n ≥ 5, n ≠ 6 | [Arms.AxisData](Polygon/HeatSpectrumAxis.lean) | Prove the bound for extra visits and assemble the leading trace, including charts across walls, the physical amplitudes and the common time and frequency integral. |
+
+### Moving spatial cutoffs and local symbols
+
+[Polygon.mobile_complete](Polygon/HeatSpectrumMobile.lean) is a second high-order implication. It requires `HexCover` for order six and `Arms.MobileData` at the other high orders. Both use [ChartCover](Polygon/OrbitMobileSymbols.lean). Each circuit family needs one choice of bands and moving mesh. On the surviving words the two outstanding identities concern the actual product trace before stationary phase and the value of the amplitudes on the reference axes. The following steps are proved.
+
+* [Mobile.observed_trimmed](Polygon/OrbitMobileReject.lean) passes from the measured spectrum to a signed finite sum. A word with excess visits is removed only if its shielding and folded terminal tests hold.
+* [Mesh.open_stationary](Polygon/OrbitMobileStationary.lean) works with arbitrary jointly smooth compactly supported symbols. [Mesh.atlas](Polygon/OrbitMobileAtlas.lean) chooses the neighborhoods before the amplitudes. The [uniform bound](Polygon/OrbitMobileBound.lean) controls larger orders.
+* [Mobile.amount_sum](Polygon/OrbitMobileOrigin.lean) restores the original origin parameter and counts each full period once. [CircuitFamily.frozen_error](Polygon/OrbitMobileFrozen.lean) controls the change from the reference differential to the moving length.
+* [Dependencies.lean](Dependencies.lean) checks that the final implication actually uses the preceding results. [COVERAGE.md](COVERAGE.md) records the distinction between the two conditional routes and the missing geometric constructions.
+
+The independent test `python checks/hexagon_itineraries.py` uses integer coordinates to validate all 42 reflection lists at the regular hexagon, including the order and strictness of the 99,606 ordinary impacts. The script checks concrete data outside the Lean kernel.
 
 ### Analytic generation and Taylor polynomials
 
