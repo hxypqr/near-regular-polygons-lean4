@@ -1,0 +1,155 @@
+"""Reproduce Section 7 of Hexagon 2612.02187v2 using only Python integers.
+Generate the square blocks and inverse witnesses consumed by Lean.
+This script is not part of the Lean kernel.
+"""
+from itertools import combinations_with_replacement, combinations
+from math import isqrt, factorial, prod
+from pathlib import Path
+from collections import Counter
+P = 10009
+O = 3107
+bs = [17,24,45,50,56,69,71,73,84,89,104,111,119,126]
+def prime(b):
+    return 1296*b*b+36*b+1
+def isprime(n):
+    return n >= 2 and all(n % i for i in range(2,isqrt(n)+1))
+def inv(n):
+    return pow(n,-1,P)
+def root(n):
+    return next(i for i in range(1,P) if i*i%P == n%P)
+assert isprime(P) and all(isprime(prime(b)) for b in bs)
+assert len(set(map(prime,bs))) == len(bs)
+assert min(i for i in range(1,25) if pow(O,i,P)==1) == 24
+rt3 = (O*O+pow(O,-2,P))%P
+assert rt3==6243 and rt3*rt3%P==3
+z = pow(O,4,P)
+wt = [0,1,-1,2,-2,2,-2,3,3]
+sigma = [0,2,1,4,3,6,5,8,7]
+def add(a,b): return tuple((x+y)%P for x,y in zip(a,b))
+def sub(a,b): return tuple((x-y)%P for x,y in zip(a,b))
+def mul(a,b):
+    return (a[0]*b[0]%P,)+tuple((x*b[0]+y*a[0])%P for x,y in zip(a[1:],b[1:]))
+def recip(a):
+    u=inv(a[0])
+    return (u,)+tuple(-x*u*u%P for x in a[1:])
+def vertex(j,sign):
+    c=pow(O,sign*(4*j-2),P)
+    sel = [0,2,3,6,7] if sign==1 else [0,1,4,5,8]
+    return (c,)+tuple(c*pow(z,-j*w,P)%P if k in sel else 0 for k,w in enumerate(wt))
+V=[[vertex(j,s) for s in (1,-1)] for j in range(6)]
+def reflection(j):
+    ds=[sub(V[(j+1)%6][i],V[j][i]) for i in range(2)]
+    return [mul(ds[i],recip(ds[1-i])) for i in range(2)]
+reflect = [reflection(j) for j in range(6)]
+def arm(x,y,i,b):
+    def H(j):
+        u=(2*j-1-i)%12
+        return min(u,12-u)
+    hx,hy=H(x),H(y)
+    word=[((i+h)//2+k*h)%6 for h in range(min(hx,hy)+1,max(hx,hy),2)
+          for k in range(24*b)]
+    if hx>hy:
+        word.reverse()
+    Z=V[y]
+    for j in reversed(word):
+        Z=[add(V[j][s],mul(reflect[j][s],sub(Z[1-s],V[j][1-s]))) for s in (0,1)]
+    l2=mul(sub(Z[0],V[x][0]),sub(Z[1],V[x][1]))
+    l=root(prime(b))*(rt3 if y-x==2 else 1)%P
+    assert l2[0]==l*l%P, (x,y,i,b,l2[0],l*l%P)
+    return tuple(c*inv(2*l)%P for c in l2[1:])
+def X(b):
+    c=(1+18*b)*inv(root(prime(b)))%P
+    return (1-4*c**3+3*c)*inv(2)%P
+def A(b):
+    s=-18*rt3*b*inv(root(prime(b)))%P
+    return (1+3*s-4*s**3)*inv(2)%P
+def rows():
+    first=add(arm(0,1,4,17),arm(1,2,0,24))
+    x,y=X(17),X(24)
+    for b in bs[2:]:
+        e=arm(0,2,5,b)
+        e2=tuple(e[k]*pow(z,2*wt[k],P)%P for k in sigma)
+        a=A(b)
+        yield (x-a)*(y-1+a)%P,(x-1+a)*(y-a)%P,add(first,e),add(first,e2)
+def flip(m):
+    return tuple(sorted(sigma[i] for i in m))
+def balanced(m):
+    return sum(wt[i] for i in m)%6==0
+def neighbours(m):
+    yield flip(m),1
+    for r in range(1,len(m)):
+        for ix in combinations(range(len(m)),r):
+            u=tuple(m[i] for i in ix)
+            if balanced(u):
+                v=tuple(j for i,j in enumerate(m) if i not in ix)
+                yield tuple(sorted(u+flip(v))),-1
+def components(d):
+    mons=[m for m in combinations_with_replacement(range(9),d) if balanced(m)]
+    live=[]
+    seen=set()
+    for a in mons:
+        if a in seen: continue
+        stack=[a]
+        signs={a:1}
+        consistent=True
+        while stack:
+            m=stack.pop()
+            seen.add(m)
+            for t,s in neighbours(m):
+                val=s*signs[m]
+                if t in signs: consistent &= val==signs[t]
+                else:
+                    signs[t]=val
+                    stack.append(t)
+        if consistent: live.append(signs)
+    return len(mons),len(set(min(m,flip(m)) for m in mons)),live
+def entry(row,comp):
+    w,u,l,h=row
+    def coeff(m):
+        f=factorial(len(m))//prod(map(factorial,Counter(m).values()))
+        return f*(w*prod(l[i] for i in m)+u*prod(h[i] for i in m))
+    return sum(s*coeff(m) for m,s in comp.items())%P
+def invert(M):
+    n=len(M)
+    a=[row+[int(i==j) for j in range(n)] for i,row in enumerate(M)]
+    det=1
+    for i in range(n):
+        k=next(k for k in range(i,n) if a[k][i])
+        if k!=i:
+            a[i],a[k]=a[k],a[i]
+            det=-det
+        det=det*a[i][i]%P
+        q=inv(a[i][i])
+        a[i]=[t*q%P for t in a[i]]
+        for j in range(n):
+            if j!=i:
+                a[j]=[(x-a[j][i]*y)%P for x,y in zip(a[j],a[i])]
+    return det,[row[n:] for row in a]
+blocks=[]
+arms=list(rows())
+for d in range(1,7):
+    mon,dim,live=components(d)
+    M=[[entry(row,c) for c in live] for row in arms[:len(live)]]
+    det,B=invert(M)
+    blocks.append((M,B))
+    print(d,mon,dim,dim-len(live),len(live),det)
+assert [len(M) for M,B in blocks] == [1,6,10,12,8,1]
+assert [invert(M)[0] for M,B in blocks] == [7239,5747,3437,5147,6168,4902]
+def table(A):
+    return "[\n  "+",\n  ".join(map(str,A))+"]\n"
+out = ["import Polygon.Hexagon\n\n/-! Generated by checks/hexagon.py. Each inverse is verified in Lean. -/\n",
+       "namespace Polygon.Hexagon\nset_option maxRecDepth 8192\nset_option maxHeartbeats 8000000\n"]
+for i,(M,B) in enumerate(blocks,1):
+    out.append(f"\ndef A{i} : Table := "+table(M))
+    out.append(f"def B{i} : Table := "+table(B))
+    out.append(f"theorem check{i} : verify {len(M)} A{i} B{i} = true := by decide +kernel\n")
+    out.append(f"theorem rank{i} : (matrix {len(M)} A{i}).det ≠ 0 := rank check{i}\n")
+out.append("\nend Polygon.Hexagon\n")
+target=Path(__file__).resolve().parents[1]/"Polygon"/"HexagonBlocks.lean"
+import sys
+txt="".join(out)
+if "--write" in sys.argv:
+    target.write_text(txt,encoding="utf-8")
+elif target.read_text(encoding="utf-8") != txt:
+    raise RuntimeError("The checked-in Lean witnesses differ from the regenerated blocks")
+

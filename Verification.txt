@@ -1,0 +1,2426 @@
+Lean verification record
+Near-regular polygons, research snapshot, 2026-12-27
+
+Unconditional near-regular results at orders three and four
+  Polygon.low_complete
+  Polygon.triangle_exact_range
+  Polygon.square_exact_range
+  Polygon.joint_corner_counterexample (obstruction at every order)
+Conditional high-order reductions
+  Polygon.rank_complete      needs RankInput
+  Polygon.hexagon_complete   needs HexImageComparison
+  Polygon.spatial_complete   needs HexImageComparison at six and
+                             Arms.AxisData at other high orders
+See COVERAGE.md and the output of Audit.lean for the quantified assumptions.
+
+Lean 4.32.1
+mathlib 520045ab14e26149ee970e2e617ca04b09bde5d6
+Local build used a path override for the cached checkout of the pinned mathlib.
+The distribution uses the portable manifest. Cache and build products are excluded.
+
+Build passed for 2996 project modules including Polygon.
+CheckMain.lean passed for the three directly quantified examples.
+Audit passed for 2111 selected theorem statements.
+Axiom dependency union = propext, Classical.choice, Quot.sound
+Kernel replay into a mathlib-only environment passed.
+36966 logical declarations were checked. 64 generated executable
+recursion helpers were omitted by Replay.lean.
+
+Independent Python check of the six hexagon blocks passed.
+The final column in each row is the determinant modulo 10009.
+1 1 1 0 1 7239
+2 9 7 1 6 5747
+3 29 17 7 10 3437
+4 85 50 38 12 5147
+5 217 116 108 8 6168
+6 509 272 271 1 4902
+
+Floating-point regression of the proposed two-arm reflection sequences
+Matched 162 paths with 1583703 collisions.
+
+Statements from the Lean audit
+def Polygon.FixedObservations : ℕ → Polygon.Body → ℕ → ℝ → Prop :=
+fun n R m b =>
+  ∃ t,
+    Function.Injective t ∧
+      (∀ (i : Fin m), t i ∈ Set.Ioo 0 b) ∧
+        ∃ J,
+          0 < J ∧
+            ∀ (α : ℝ),
+              Polygon.Exponent n α →
+                ∃ r C,
+                  0 < r ∧
+                    0 < C ∧
+                      ∀ (P K : Polygon.Body),
+                        Polygon.NGon n P →
+                          Polygon.gap P R < r →
+                            ∀ (δ : ℝ),
+                              0 ≤ δ →
+                                δ ≤ r →
+                                  (∀ (i : Fin m), |Polygon.heat P (t i) - Polygon.heat K (t i)| ≤ δ) ∨
+                                      Polygon.Matches P K J δ →
+                                    ∃ e, Metric.hausdorffDist (⇑e '' P.pts) K.pts ≤ C * δ ^ α
+def Polygon.InverseConclusions : ℕ → Polygon.Body → ℕ → ℝ → Prop :=
+fun n R m b =>
+  Polygon.Rigidity n R ∧
+    Polygon.FixedObservations n R m b ∧
+      ∀ (ι : Type) [inst : Fintype ι] (t : ι → ℝ),
+        (∀ (i : ι), 0 < t i) → ∀ (α : ℝ), 0 < α → Polygon.LocalConvexHeat n R t α → Polygon.Exponent n α
+def Polygon.SpectralAt : ℕ → Polygon.Body → ℕ → ℝ → Prop :=
+fun n R J α =>
+  ∃ r C,
+    0 < r ∧
+      0 < C ∧
+        ∀ (P K : Polygon.Body),
+          Polygon.NGon n P →
+            Polygon.gap P R < r → ∀ (δ : ℝ), 0 ≤ δ → δ ≤ r → Polygon.Matches P K J δ → Polygon.gap P K ≤ C * δ ^ α
+def Polygon.Pooled : {m : ℕ} → ℕ → Polygon.Body → (Fin m → ℝ) → ℕ → ℝ → Prop :=
+fun {m} n R t J α =>
+  ∃ r C,
+    0 < r ∧
+      0 < C ∧
+        ∀ (P K : Polygon.Body),
+          Polygon.NGon n P →
+            Polygon.gap P R < r →
+              Polygon.gap K R < r →
+                ∀ (δ : ℝ),
+                  0 ≤ δ → δ ≤ r → Polygon.Matches P K J δ → Polygon.heatError t P K ≤ δ → Polygon.gap P K ≤ C * δ ^ α
+def Polygon.ExactRange : ℕ → Polygon.Body → ℕ → ℝ → ℝ → Prop :=
+fun n R m b c =>
+  ∃ t,
+    Function.Injective t ∧
+      (∀ (i : Fin m), t i ∈ Set.Ioo 0 b) ∧
+        ∃ J,
+          0 < J ∧
+            ∀ (α : ℝ),
+              0 < α →
+                (Polygon.GlobalConvexHeat n R t α ↔ α < c) ∧
+                  (Polygon.SpectralAt n R J α ↔ α < c) ∧ (Polygon.Pooled n R t J α ↔ α < c)
+def Polygon.FixedSpectrum : ℕ → Polygon.Body → Prop :=
+fun n R =>
+  ∃ J,
+    0 < J ∧
+      ∀ (α : ℝ),
+        Polygon.Exponent n α →
+          ∃ ε C,
+            0 < ε ∧
+              0 < C ∧
+                ∀ (P K : Polygon.Body),
+                  Polygon.NGon n P →
+                    Polygon.gap P R < ε →
+                      ∀ (δ : ℝ),
+                        0 ≤ δ →
+                          δ ≤ ε → Polygon.Matches P K J δ → ∃ e, Metric.hausdorffDist (⇑e '' P.pts) K.pts ≤ C * δ ^ α
+def Polygon.HeatExperiment : ℕ → Polygon.Body → ℕ → ℝ → Prop :=
+fun n R m b =>
+  ∃ t,
+    Function.Injective t ∧
+      (∀ (i : Fin m), t i ∈ Set.Ioo 0 b) ∧ ∀ (α : ℝ), Polygon.Exponent n α → Polygon.GlobalConvexHeat n R t α
+def Polygon.GlobalConvexHeat : {m : ℕ} → ℕ → Polygon.Body → (Fin m → ℝ) → ℝ → Prop :=
+fun {m} n R t α =>
+  ∃ r C,
+    0 < r ∧
+      0 < C ∧
+        ∀ (P K : Polygon.Body),
+          Polygon.NGon n P →
+            Polygon.gap P R < r → ∀ (δ : ℝ), 0 ≤ δ → δ ≤ r → Polygon.heatError t P K ≤ δ → Polygon.gap P K ≤ C * δ ^ α
+def Polygon.LocalConvexHeat : {κ : Type} → [Fintype κ] → ℕ → Polygon.Body → (κ → ℝ) → ℝ → Prop :=
+fun {κ} [Fintype κ] n R u α =>
+  ∃ r C,
+    0 < r ∧
+      0 < C ∧
+        ∀ (P K : Polygon.Body),
+          Polygon.NGon n P →
+            Polygon.gap P R < r →
+              Polygon.gap K R < r → ∀ (δ : ℝ), 0 ≤ δ → δ ≤ r → Polygon.heatError u P K ≤ δ → Polygon.gap P K ≤ C * δ ^ α
+def Polygon.Exponent : ℕ → ℝ → Prop :=
+fun n α => 0 < α ∧ α ≤ 1 / ↑n ∧ α < (↑n - 2) / (2 * ↑n)
+
+Polygon.low_complete {n : ℕ} {R : Polygon.Body} {b : ℝ} (hn : 3 ≤ n) (hl : n ≤ 4) (hR : Polygon.Regular n R)
+  (hb : 0 < b) :
+  Polygon.InverseConclusions n R (4 * n) b ∧
+    Polygon.InverseConclusions n R (4 * n - 2) b ∧ Polygon.ExactRange n R (4 * n - 2) b ((↑n - 2) / (2 * ↑n))
+Polygon.triangle_exact_range {R : Polygon.Body} {b : ℝ} (hR : Polygon.Regular 3 R) (hb : 0 < b) :
+  Polygon.ExactRange 3 R 10 b (1 / 6)
+Polygon.square_exact_range {R : Polygon.Body} {b : ℝ} (hR : Polygon.Regular 4 R) (hb : 0 < b) :
+  Polygon.ExactRange 4 R 14 b (1 / 4)
+Polygon.low_spectrum_iff {n : ℕ} {R : Polygon.Body} {α : ℝ} [NeZero n] (hn : 3 ≤ n) (hl : n ≤ 4)
+  (hR : Polygon.Regular n R) (ha : 0 < α) : Polygon.Stability n R α ↔ α < (↑n - 2) / (2 * ↑n)
+Polygon.triangle_fixed {R : Polygon.Body} {b : ℝ} (hR : Polygon.Regular 3 R) (hb : 0 < b) :
+  Polygon.FixedObservations 3 R 10 b
+Polygon.square_fixed {R : Polygon.Body} {b : ℝ} (hR : Polygon.Regular 4 R) (hb : 0 < b) :
+  Polygon.FixedObservations 4 R 14 b
+Polygon.low_fixed {n : ℕ} {R : Polygon.Body} {b : ℝ} [NeZero n] (hn : 3 ≤ n) (hl : n ≤ 4) (hR : Polygon.Regular n R)
+  (hb : 0 < b) : Polygon.FixedObservations n R (4 * n) b
+Polygon.rank_complete {n : ℕ} {R : Polygon.Body} {b : ℝ} [NeZero n] (hn : 3 ≤ n) (hR : Polygon.Regular n R) (hb : 0 < b)
+  (H : Polygon.RankInput hn hR) : Polygon.InverseConclusions n R (4 * n) b
+Polygon.rank_fixed_spectrum {n : ℕ} [NeZero n] {R : Polygon.Body} (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (H : Polygon.RankInput hn hR) : Polygon.FixedSpectrum n R
+Polygon.rank_observations {n : ℕ} {R : Polygon.Body} {b : ℝ} [NeZero n] (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (hb : 0 < b) (H : Polygon.RankInput hn hR) : Polygon.FixedObservations n R (4 * n) b
+Polygon.rank_heat_range {n : ℕ} {R : Polygon.Body} {b : ℝ} [NeZero n] (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (hb : 0 < b) (H : Polygon.RankInput hn hR) :
+  ∃ t,
+    Function.Injective t ∧
+      (∀ (i : Fin (4 * n)), t i ∈ Set.Ioo 0 b) ∧
+        ∀ (α : ℝ),
+          0 < α →
+            (Polygon.GlobalConvexHeat n R t α ↔ Polygon.Exponent n α) ∧
+              (Polygon.LocalConvexHeat n R t α ↔ Polygon.Exponent n α)
+Polygon.rank_heat_convex {n : ℕ} {R : Polygon.Body} {b : ℝ} [NeZero n] (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (hb : 0 < b) (h : Polygon.RankInput hn hR) : Polygon.HeatExperiment n R (4 * n) b
+Polygon.triangle_heat_ten {R : Polygon.Body} {b : ℝ} (hR : Polygon.Regular 3 R) (hb : 0 < b) :
+  Polygon.HeatExperiment 3 R 10 b
+Polygon.square_heat_fourteen {R : Polygon.Body} {b : ℝ} (hR : Polygon.Regular 4 R) (hb : 0 < b) :
+  Polygon.HeatExperiment 4 R 14 b
+Polygon.HeatExperiment.finite {n m : ℕ} {R : Polygon.Body} {b : ℝ} (hn : 3 ≤ n) (h : Polygon.HeatExperiment n R m b) :
+  ∃ t r,
+    Function.Injective t ∧
+      (∀ (i : Fin m), t i ∈ Set.Ioo 0 b) ∧
+        0 < r ∧
+          ∀ (P K : Polygon.Body),
+            Polygon.NGon n P →
+              Polygon.gap P R < r → (∀ (i : Fin m), Polygon.heat P (t i) = Polygon.heat K (t i)) → Polygon.Congruent P K
+Polygon.GlobalConvexHeat.finite {n m : ℕ} {R : Polygon.Body} {t : Fin m → ℝ} {α : ℝ}
+  (h : Polygon.GlobalConvexHeat n R t α) (ha : 0 < α) :
+  ∃ r,
+    0 < r ∧
+      ∀ (P K : Polygon.Body),
+        Polygon.NGon n P →
+          Polygon.gap P R < r → (∀ (i : Fin m), Polygon.heat P (t i) = Polygon.heat K (t i)) → Polygon.Congruent P K
+Polygon.HeatExperiment.exact_range {n m : ℕ} {R : Polygon.Body} {b : ℝ} (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (H : Polygon.HeatExperiment n R m b) :
+  ∃ t,
+    Function.Injective t ∧
+      (∀ (i : Fin m), t i ∈ Set.Ioo 0 b) ∧
+        ∀ (α : ℝ),
+          0 < α →
+            (Polygon.GlobalConvexHeat n R t α ↔ Polygon.Exponent n α) ∧
+              (Polygon.LocalConvexHeat n R t α ↔ Polygon.Exponent n α)
+Polygon.HeatExperiment.fixed {n m : ℕ} {R : Polygon.Body} {b : ℝ} (h : Polygon.HeatExperiment n R m b)
+  (hs : Polygon.FixedSpectrum n R) : Polygon.FixedObservations n R m b
+Polygon.HeatExperiment.joint {n m : ℕ} {R : Polygon.Body} {b : ℝ} (h : Polygon.HeatExperiment n R m b)
+  (hs : ∀ (α : ℝ), Polygon.Exponent n α → Polygon.Stability n R α) : Polygon.JointObservations n R m b
+Polygon.Stability.fixed_localize {n : ℕ} {R : Polygon.Body} {β : ℝ} (h : Polygon.Stability n R β) (hβ : 0 < β) :
+  ∃ J,
+    0 < J ∧
+      ∀ s > 0,
+        ∃ u > 0,
+          ∀ (P K : Polygon.Body),
+            Polygon.NGon n P →
+              Polygon.gap P R < u → ∀ (δ : ℝ), 0 ≤ δ → δ ≤ u → Polygon.Matches P K J δ → Polygon.gap K R < s
+Polygon.fixed_spectrum {n : ℕ} {R : Polygon.Body} {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] (hn : 3 ≤ n) (hR : Polygon.Regular n R) (S : Polygon.SpectrumFacts)
+  (B : Polygon.CompactInputs R) (A : Polygon.ErosionInputs n R) (D : Polygon.Chart n R E) (cuts : D.CutLimits)
+  (G : Polygon.Geometry D) (H : ∀ (α : ℝ), Polygon.Exponent n α → Polygon.Stability n R α) : Polygon.FixedSpectrum n R
+Polygon.canonical_fixed {n : ℕ} {R : Polygon.Body} {E V G ι I Ω Ξ : Type} [MeasurableSpace Ξ] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+  [Group G] [Fintype G] [Fintype I] [MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure ν] {ρ : G →* V →ₗ[ℝ] V} [Fintype ι] (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (shape : Polygon.Erosion.Geometry n R Ξ) (D : Polygon.HeatChart n R E) (hjets : Polygon.Generation D.a n)
+  (A : Polygon.Orbit.Coordinates ρ (D.atlas hn hR) ι) (hcard : Fintype.card G = 2 * n)
+  (ho : Polygon.OrbitMetric.Orthogonal ρ) (b : Module.Basis I ℝ (Module.Dual ℝ V))
+  (hp : ∀ (i : ι), A.p i ∈ Polygon.OrbitMetric.polys V)
+  (ht : ∀ (a : Polygon.OrbitMetric.Index G I), Polygon.OrbitMetric.generator ρ b a ∈ Algebra.adjoin ℝ (Set.range A.p))
+  (hi : ∀ (i : ι) (g : G) (z : V), A.p i ((ρ g) z) = A.p i z) (hd : Polygon.OrbitMetric.Degrees A.p n)
+  (g : ℕ → Polygon.Clusters.Boundary R → ℝ) (s : Polygon.Clusters.Boundary R → ℝ) (q : ℝ → ℝ) (X : Ω → ℝ)
+  (proj : Polygon.Capacity.PDEInputs (D.atlas hn hR) g (Polygon.Clusters.HingeCut s q))
+  (hc : ∀ (j : ℕ), Continuous (g j)) {p C : ℝ} (hp' : 0 ≤ p) (hC : 0 ≤ C)
+  (hg : ∀ (j : ℕ) (x : Polygon.Clusters.Boundary R), g j x ^ 2 ≤ C * Polygon.eigen R j ^ p)
+  (fold : Polygon.Folding R g s) (bridge : Polygon.Hinge.Bridge ν X q fold.profile) : Polygon.FixedSpectrum n R
+Polygon.planar_fixed {n : ℕ} [NeZero n] {R : Polygon.Body} {Ω E V : Type} [MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (poly : Polygon.CornerRate.ClassicalPolygon) (hjets : Polygon.RankInput hn hR)
+  (g : ℕ → Polygon.Clusters.Boundary R → ℝ) (symm : Polygon.Capacity.Side.Symmetry hn hR g) (q : ℝ → ℝ)
+  (hq : Polygon.Hinge.Weight q)
+  (proj :
+    Polygon.Capacity.SeriesInputs hn hR
+      (((Polygon.physicalHeat hn hR).chart hR
+            (Polygon.CornerRate.Construction.standardMotion Polygon.CornerRate.Kernel.heat_diagonal)).atlas
+        hn hR)
+      g q)
+  (hc : ∀ (j : ℕ), Continuous (g j)) {D : Polygon.Hinge.Tent.Excursion μ (Polygon.Chord.slope n) E}
+  (P : Polygon.Hinge.Tent.Joint D V) (kernel : Polygon.SideKernel.Values P (Polygon.Capacity.Side.folding hn hR symm) q)
+  (h₀ : ∀ (x : Polygon.Clusters.Boundary R), g 0 x = 1) {σ : ℝ → ℝ} {d : ℝ} (hd : d ≠ 0)
+  (he : ∀ᶠ (x : ℝ) in nhdsWithin 0 (Set.Ioi 0), q x = σ x ^ 2)
+  (lead : Filter.Tendsto (fun x => σ x / x ^ (↑n / (↑n - 2) - 1)) (nhdsWithin 0 (Set.Ioi 0)) (nhds d))
+  (wedge : Polygon.Wedge.Formula P (↑n / (↑n - 2))) : Polygon.FixedSpectrum n R
+Polygon.triangle_observations {R : Polygon.Body} {b : ℝ} (hR : Polygon.Regular 3 R) (hb : 0 < b) :
+  Polygon.JointObservations 3 R 10 b
+Polygon.square_observations {R : Polygon.Body} {b : ℝ} (hR : Polygon.Regular 4 R) (hb : 0 < b) :
+  Polygon.JointObservations 4 R 14 b
+Polygon.low_observations {n : ℕ} {b : ℝ} (h : n = 3 ∨ n = 4) (hb : 0 < b) :
+  ∃ R, Polygon.Regular n R ∧ Polygon.JointObservations n R (4 * n - 2) b
+Polygon.truncated_observations {n : ℕ} [NeZero n] {R : Polygon.Body} {b : ℝ} (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (hb : 0 < b) (hw : ∀ (e : n = 6), Polygon.Transfer.NormalForm.Sectors.HexTruncated ⋯ ⋯)
+  (hg : ∀ (h₅ : 5 ≤ n) (h₆ : n ≠ 6), Polygon.Transfer.Shear.Core.Arms.TruncatedData h₅ h₆ ⋯ hn hR) :
+  Polygon.JointObservations n R (4 * n) b
+Polygon.stationary_observations {n : ℕ} {R : Polygon.Body} {b : ℝ} [NeZero n] (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (hb : 0 < b) (hw : ∀ (e : n = 6), Polygon.Hexagon.Packet.LocalCharts ⋯ ⋯)
+  (hg : ∀ (h₅ : 5 ≤ n) (h₆ : n ≠ 6), Polygon.Transfer.Shear.Core.Arms.StationaryData h₅ h₆ ⋯ hn hR) :
+  Polygon.JointObservations n R (4 * n) b
+Polygon.wave_observations {n : ℕ} {R : Polygon.Body} {b : ℝ} [NeZero n] (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (hb : 0 < b) (hw : Polygon.WaveRemainders hn hR) : Polygon.JointObservations n R (4 * n) b
+Polygon.heat_necessary {n : ℕ} {R : Polygon.Body} {α : ℝ} (hn : 3 ≤ n) (hR : Polygon.Regular n R) {ι : Type} [Fintype ι]
+  {t : ι → ℝ} (ht : ∀ (i : ι), 0 < t i) (ha : 0 < α) (H : Polygon.LocalConvexHeat n R t α) : Polygon.Exponent n α
+Polygon.pooled_necessary {n m : ℕ} {R : Polygon.Body} {α : ℝ} (hn : 3 ≤ n) (hR : Polygon.Regular n R) {t : Fin m → ℝ}
+  (ht : ∀ (i : Fin m), 0 < t i) {J : ℕ} (H : Polygon.Pooled n R t J α) : α < (↑n - 2) / (2 * ↑n)
+Polygon.joint_corner_counterexample {n : ℕ} {R : Polygon.Body} {ι : Type} [Fintype ι] (hn : 3 ≤ n)
+  (hR : Polygon.Regular n R) {t : ι → ℝ} (ht : ∀ (i : ι), 0 < t i) (J : ℕ) {α ε δ C : ℝ} (hα : (↑n - 2) / (2 * ↑n) ≤ α)
+  (hε : 0 < ε) (hδ : 0 < δ) (_hC : 0 < C) :
+  ∃ P K d,
+    Polygon.NGon n P ∧
+      Polygon.gap P R < ε ∧
+        Polygon.gap K R < ε ∧
+          K.pts ⊆ P.pts ∧
+            0 < d ∧ d < δ ∧ Polygon.Matches P K J d ∧ Polygon.heatError t P K ≤ d ∧ C * d ^ α < Polygon.gap P K
+Polygon.heat_corner_endpoint {n : ℕ} {R : Polygon.Body} {ι : Type} [Fintype ι] (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  {t : ι → ℝ} (ht : ∀ (i : ι), 0 < t i) : ¬Polygon.LocalConvexHeat n R t ((↑n - 2) / (2 * ↑n))
+Polygon.finite_corner_endpoint {n : ℕ} {R : Polygon.Body} (hn : 3 ≤ n) (hR : Polygon.Regular n R) :
+  ¬Polygon.Stability n R ((↑n - 2) / (2 * ↑n))
+Polygon.heat_corner_obstruction {n : ℕ} {R : Polygon.Body} {ι : Type} [Fintype ι] (hn : 3 ≤ n)
+  (hR : Polygon.Regular n R) {t : ι → ℝ} (ht : ∀ (i : ι), 0 < t i) {α : ℝ} (hα : (↑n - 2) / (2 * ↑n) ≤ α) :
+  ¬Polygon.LocalConvexHeat n R t α
+Polygon.finite_corner_obstruction {n : ℕ} {R : Polygon.Body} (hn : 3 ≤ n) (hR : Polygon.Regular n R) {α : ℝ}
+  (hα : (↑n - 2) / (2 * ↑n) ≤ α) : ¬Polygon.Stability n R α
+Polygon.heat_corner_counterexample {n : ℕ} {R : Polygon.Body} {ι : Type} [Fintype ι] (hn : 3 ≤ n)
+  (hR : Polygon.Regular n R) {t : ι → ℝ} (ht : ∀ (i : ι), 0 < t i) {α ε δ C : ℝ} (hα : (↑n - 2) / (2 * ↑n) ≤ α)
+  (hε : 0 < ε) (hδ : 0 < δ) (hC : 0 < C) :
+  ∃ P K,
+    Polygon.NGon n P ∧
+      Polygon.gap P R < ε ∧
+        Polygon.gap K R < ε ∧
+          K.pts ⊆ P.pts ∧ Polygon.heatError t P K < δ ∧ C * Polygon.heatError t P K ^ α < Polygon.gap P K
+Polygon.finite_corner_counterexample {n : ℕ} {R : Polygon.Body} (hn : 3 ≤ n) (hR : Polygon.Regular n R) {α ε δ C : ℝ}
+  (hα : (↑n - 2) / (2 * ↑n) ≤ α) (hε : 0 < ε) (hδ : 0 < δ) (hC : 0 < C) (J : ℕ) :
+  ∃ P K d,
+    Polygon.NGon n P ∧
+      Polygon.gap P R < ε ∧ K.pts ⊆ P.pts ∧ 0 < d ∧ d < δ ∧ Polygon.Matches P K J d ∧ C * d ^ α < Polygon.gap P K
+Polygon.spatial_complete {n : ℕ} {R : Polygon.Body} {b : ℝ} [NeZero n] (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (hb : 0 < b) (hw : ∀ (e : n = 6), Polygon.Transfer.NormalForm.Sectors.HexImageComparison ⋯ ⋯)
+  (hg : ∀ (h₅ : 5 ≤ n) (h₆ : n ≠ 6), Polygon.Transfer.Shear.Core.Arms.AxisData h₅ h₆ ⋯ hn hR) :
+  Polygon.InverseConclusions n R (4 * n) b
+Polygon.hexagon_complete {R : Polygon.Body} {b : ℝ} (hR : Polygon.Regular 6 R) (hb : 0 < b)
+  (hw : Polygon.Transfer.NormalForm.Sectors.HexImageComparison ⋯ hR) : Polygon.InverseConclusions 6 R 24 b
+Polygon.near_hexagon_of_image_comparison {R : Polygon.Body} (hR : Polygon.Regular 6 R)
+  (H : Polygon.Transfer.NormalForm.Sectors.HexImageComparison ⋯ hR) :
+  Polygon.Rigidity 6 R ∧ Polygon.Stability 6 R (1 / 6)
+Polygon.near_hexagon_of_model_comparison {R : Polygon.Body} (hR : Polygon.Regular 6 R)
+  (H : Polygon.Transfer.NormalForm.Sectors.HexModelComparison ⋯ hR) :
+  Polygon.Rigidity 6 R ∧ Polygon.Stability 6 R (1 / 6)
+Polygon.near_hexagon_of_truncation {R : Polygon.Body} (hR : Polygon.Regular 6 R)
+  (H : Polygon.Transfer.NormalForm.Sectors.HexTruncated ⋯ hR) : Polygon.Rigidity 6 R ∧ Polygon.Stability 6 R (1 / 6)
+
+Audited declarations
+Polygon.exists_regular
+Polygon.vertex_injective
+Polygon.Trials.exists_admissible
+Polygon.eigen_ordered
+Polygon.full_clusters
+Polygon.scaled_inclusion
+Polygon.strip
+Polygon.Strict.rellich
+Polygon.strict_unconditional
+Polygon.Trials.disk_bound
+Polygon.Selection.inradius
+Polygon.Selection.spectral_continuity
+Polygon.Selection.finite_compactness
+Polygon.Erosion.Law.formula
+Polygon.Erosion.Bounds.average_upper
+Polygon.Erosion.Geometry.coefficients
+Polygon.Angles.support_of_equal_gaps
+Polygon.Tangential.rigidity
+Polygon.regular_unique
+Polygon.Grid.homogeneous
+Polygon.HeatSpan.Expansion.coefficients
+Polygon.ShapeRate.Arc.rate
+Polygon.JetSpan.triangle_span
+Polygon.Square.square_jet_span
+Polygon.Hexagon.rank_lift
+Polygon.Radicals.independent
+Polygon.Twist.collision
+Polygon.Compression.exists_contract
+Polygon.Compression.bounded_blocks
+Polygon.Compression.admissible
+Polygon.Mirror.interpolate
+Polygon.Wave.moment_vanishing
+Polygon.Wave.FinalResidue.isolate
+Polygon.Wave.rank_from_traces
+Polygon.Hinge.bridge_of_exits
+Polygon.Four.impossible
+Polygon.Capacity.normalized_shifts
+Polygon.Clusters.shift_data_of_hinge_cuts
+Polygon.Chart.finite_local
+Polygon.Generation.span
+Polygon.finite_spectrum
+Polygon.finite_identification
+Polygon.finite_inverse_problem
+Polygon.inverse_problem
+Polygon.Capacity.boundary_limits
+Polygon.Capacity.boundary_limits_rotated
+Polygon.Folding.side
+Polygon.finite_from_capacity
+Polygon.Compression.admissible_chords
+Polygon.CornerRate.Model.arc
+Polygon.ShapeRate.from_models
+Polygon.Capacity.vertex_gap
+Polygon.gap_attained
+Polygon.gap_zero_iff
+Polygon.Contact.construct
+Polygon.Contact.Frame.hull
+Polygon.Contact.reference_frame
+Polygon.Contact.outer_polygons
+Polygon.Contact.convergence
+Polygon.Contact.arclength
+Polygon.Strict.weighted_windows
+Polygon.Strict.trial_basis
+Polygon.Strict.bessel
+Polygon.trial_count
+Polygon.eigen_linear
+Polygon.first_positive
+Polygon.heat_summable
+Polygon.cutoff_iff
+Polygon.OrbitMark.mark_limit
+Polygon.OrbitMark.realize
+Polygon.OrbitMark.ortho_vertex
+Polygon.OrbitMetric.minimum
+Polygon.OrbitMetric.finite_generators
+Polygon.OrbitMetric.generates_low
+Polygon.finite_from_packets
+Polygon.stability_from_packets
+Polygon.CornerRate.regular_mixed
+Polygon.CornerRate.regular_disk_exact
+Polygon.CornerRate.outer_integrable
+Polygon.CornerRate.regular_bridge_trace
+Polygon.CornerRate.Sides.regular_arc
+Polygon.uniform_sector_cost
+Polygon.stability_from_sectors
+Polygon.Capacity.Spaces.op_zero
+Polygon.Capacity.DiskInputs.boundary_limits
+Polygon.Capacity.FourierData.sectors
+Polygon.Capacity.PDEInputs.rotated
+Polygon.Capacity.PDEInputs.sectorData
+Polygon.canonical_finite
+Polygon.canonical_stability
+Polygon.Strict.local_log_bound
+Polygon.Strict.changing_sequence
+Polygon.Strict.crossing_estimate
+Polygon.Strict.no_sign_change
+Polygon.first_gap
+Polygon.OrbitMark.dimension
+Polygon.OrbitMark.cyclic_fixed_all
+Polygon.OrbitMark.marking_center
+Polygon.OrbitMark.gap_bound
+Polygon.OrbitFactor.factor
+Polygon.Capacity.ConvexCut.hinge
+Polygon.Capacity.SideCut.hinge
+Polygon.Capacity.PDEInputs.of_sides
+Polygon.CornerRate.regular_area
+Polygon.CornerRate.regular_ratio
+Polygon.CornerRate.regular_quadratic
+Polygon.CornerRate.regular_outer_expected
+Polygon.CornerRate.regular_reference
+Polygon.CornerRate.regular_trace_explicit
+Polygon.HeatArcs.realization
+Polygon.MarkedHeat.center
+Polygon.marked_finite
+Polygon.marked_stability
+Polygon.Hinge.Tent.atomless
+Polygon.Hinge.Tent.peak_exit
+Polygon.Hinge.Tent.rare
+Polygon.Hinge.Tent.Excursion.exits_limit
+Polygon.Hinge.Tent.Excursion.bridge
+Polygon.Hinge.Tent.survival_open
+Polygon.Hinge.Tent.Joint.bridge
+Polygon.Chord.side
+Polygon.Chord.separated
+Polygon.Chord.contained
+Polygon.Chord.slope_bound
+Polygon.SideKernel.quotient
+Polygon.SideKernel.normal_limit
+Polygon.SideKernel.survive
+Polygon.SideKernel.Values.bridge
+Polygon.CornerRate.calibrated_geometry
+Polygon.CornerRate.geometry_of_curvature
+Polygon.Capacity.GraphCut.hinge
+Polygon.Capacity.StripInputs.hinge
+Polygon.OrbitFactor.MarkedSeries.chart
+Polygon.Dihedral.generated
+Polygon.Dihedral.finite_generation
+Polygon.Dihedral.slice_generators
+Polygon.Dihedral.heat_chart
+Polygon.slice_covers
+Polygon.series_inverse
+Polygon.SideKernel.Values.scale_bound
+Polygon.SideKernel.Values.one_wall
+Polygon.Capacity.ChartInputs.hinge
+Polygon.Dihedral.selected_card
+Polygon.Dihedral.noether
+Polygon.Capacity.FrameInputs.hinge
+Polygon.Capacity.DensityInputs.hinge
+Polygon.CornerRate.oriented_geometry
+Polygon.OrbitMark.mirrorEdges_physical
+Polygon.OrbitMark.chord_first
+Polygon.OrbitMark.mirror_transverse
+Polygon.OrbitFactor.Invariants.presentationMap_precomp
+Polygon.SideKernel.Values.corner
+Polygon.SideKernel.first_term
+Polygon.SideKernel.Values.profile_bound
+Polygon.SideKernel.Values.closed_sum
+Polygon.SideKernel.Values.power
+Polygon.SideKernel.density_of_trace
+Polygon.Wedge.estimate
+Polygon.Wedge.diagonal_bound
+Polygon.Wedge.Formula.small
+Polygon.planar_inverse
+Polygon.gapHeight_dist
+Polygon.gapCutoff_cofinal
+Polygon.gapHeight_cofinal
+Polygon.gap_zero
+Polygon.RankInput.generation
+Polygon.OrbitFactor.MarkedSeries.generation_from_words
+Polygon.OrbitFactor.MarkedSeries.generation_from_three
+Polygon.Tail.Estimates.jets
+Polygon.Tail.Circle.limit
+Polygon.Tail.count
+Polygon.Tail.above_eq
+Polygon.Tail.Extends.line
+Polygon.Tail.Extends.real_analytic
+Polygon.Tail.Disks.estimates
+Polygon.Tail.Disks.heat
+Polygon.Tail.tail_germ
+Polygon.CornerRate.PlanarLaw.fans
+Polygon.CornerRate.intrinsic_geometry
+Polygon.Capacity.GradientPatches.area
+Polygon.Capacity.GradientInputs.hinge
+Polygon.Capacity.SobolevInputs.hinge
+Polygon.CornerRate.finite_bundle_geometry
+Polygon.CornerRate.finite_test_extension
+Polygon.CornerRate.MeasureLaw.inequality
+Polygon.CornerRate.MeasureLaw.equality
+Polygon.CornerRate.MeasureLaw.inradius
+Polygon.OrbitFactor.MarkedSeries.generation_from_strings
+Polygon.Tail.moment_dt
+Polygon.Tail.jump_const
+Polygon.Tail.diff_limit
+Polygon.Tail.diff_integral
+Polygon.Tail.jump_negative
+Polygon.Tail.jump_positive
+Polygon.Tail.jump_two
+Polygon.Tail.jump_formula
+Polygon.Tail.summable_columns
+Polygon.Tail.spectral_atom
+Polygon.Tail.spectral_identity
+Polygon.Tail.Resolvents.contours
+Polygon.Tail.Contours.disks
+Polygon.Tail.Resolvents.estimates
+Polygon.Tail.small_inverse
+Polygon.Tail.ball_inverse
+Polygon.Tail.diagonal_bound
+Polygon.Tail.Pencils.resolvents
+Polygon.Tail.Pencils.estimates
+Polygon.Transfer.motion
+Polygon.Transfer.observed_heat
+Polygon.Transfer.clusters
+Polygon.Transfer.annihilate
+Polygon.Tail.fourth
+Polygon.Tail.mass_bound
+Polygon.Capacity.ConcreteInputs.hinge
+Polygon.Transfer.OscillatoryTests.strings
+Polygon.Transfer.OscillatoryTests.generation
+Polygon.Transfer.Experiment.derive
+Polygon.CornerRate.disk_perimeter
+Polygon.CornerRate.planar_equality
+Polygon.CornerRate.planar_inequality
+Polygon.CornerRate.steiner_geometry
+Polygon.CornerRate.steiner_formula
+Polygon.CornerRate.measure_perimeter
+Polygon.CornerRate.finite_max_integral
+Polygon.CornerRate.isoperimetric
+Polygon.CornerRate.isoperimetric_rigid
+Polygon.Capacity.Dirichlet.eigenpairs
+Polygon.Capacity.Dirichlet.eigen_eq
+Polygon.Capacity.Dirichlet.basis
+Polygon.Capacity.RealInputs.hinge
+Polygon.Transfer.TraceFormula.generation
+Polygon.Transfer.smooth_test
+Polygon.Transfer.Cutoff.smooth_trace
+Polygon.Tail.massCLM_apply
+Polygon.Tail.tracePair_bound
+Polygon.Tail.tracePair_sum
+Polygon.Tail.pairedTrace_bound
+Polygon.Tail.trace_of_similarity
+Polygon.Tail.Spectrum.trace
+Polygon.Tail.Forms.pencils
+Polygon.Tail.diagonal_norm
+Polygon.Tail.base_bound
+Polygon.Tail.recover_mode
+Polygon.Tail.Representation.normalized
+Polygon.Tail.Pullback.estimates
+Polygon.Tail.scale_exists
+Polygon.Tail.normalizer_cont
+Polygon.Tail.diag_unit
+Polygon.Tail.field_unit
+Polygon.Tail.diagonal_exists
+Polygon.Tail.normalized_mass_bound
+Polygon.Tail.unperturbed_mode
+Polygon.Tail.left_bound
+Polygon.Tail.gram_matrix
+Polygon.Tail.scaled_perturb
+Polygon.Tail.Lines.norm_bound
+Polygon.Tail.profile_unit
+Polygon.Tail.actual_lines
+Polygon.Tail.AnalyticForms.estimates
+Polygon.Tail.AnalyticForms.contours
+Polygon.Capacity.Dirichlet.supported
+Polygon.Capacity.Dirichlet.contact_setting
+Polygon.Capacity.RatioInputs.hinge
+Polygon.CornerRate.Motion.Brownian.wiener
+Polygon.CornerRate.Motion.Brownian.tail
+Polygon.CornerRate.wiener_geometry
+Polygon.Transfer.WordFormula.generation
+Polygon.Tail.Fan.analytic_forms
+Polygon.Tail.Fan.forms_zero
+Polygon.Tail.AffineForms.estimates
+Polygon.Tail.AffineForms.contours
+Polygon.Capacity.SmoothInputs.hinge
+Polygon.Capacity.LiftInputs.hinge
+Polygon.CornerRate.Cameron.Raw.schilder
+Polygon.CornerRate.Cameron.Raw.geometry
+Polygon.OrbitFactor.Low.TriangleInput.generation
+Polygon.OrbitFactor.Low.SquareInput.generation
+Polygon.OrbitFactor.Low.SquareRows.generation
+Polygon.Hexagon.HexRows.generation
+Polygon.Tail.Physical.weak
+Polygon.Tail.Physical.on_mass
+Polygon.Tail.Physical.singular
+Polygon.Tail.CX.ortho
+Polygon.Tail.CX.basis_apply
+Polygon.Tail.CX.norm_mul
+Polygon.Tail.CX.equiv_real
+Polygon.Tail.Physical.pulled_mode
+Polygon.Tail.Physical.ChangeOfVariables.affine
+Polygon.Tail.Physical.assembled
+Polygon.Tail.Physical.FanChange.estimates
+Polygon.Tail.Physical.one_piece
+Polygon.Tail.Physical.test
+Polygon.Tail.Physical.RealChange.fan
+Polygon.Tail.Physical.extend_dense
+Polygon.Tail.Physical.bound
+Polygon.Tail.Physical.core_change
+Polygon.Tail.Physical.trials_dense
+Polygon.Tail.Physical.SmoothTransport.change
+Polygon.Tail.Physical.SmoothTransport.estimates
+Polygon.Capacity.ExteriorInputs.hinge
+Polygon.Capacity.ClassicalInputs.hinge
+Polygon.Capacity.InteriorInputs.hinge
+Polygon.CornerRate.Construction.ProjectiveMotion.pre_exists
+Polygon.CornerRate.Construction.ApproxMotion.modification
+Polygon.CornerRate.Construction.scalar_exists
+Polygon.CornerRate.Construction.ApproxMotion.real_brownian_exists
+Polygon.CornerRate.Construction.standard_raw
+Polygon.CornerRate.Construction.standard_unique
+Polygon.CornerRate.Construction.standardProjection
+Polygon.CornerRate.Construction.standardGeometry
+Polygon.Hexagon.Concrete.inj
+Polygon.Hexagon.Concrete.i_values
+Polygon.Hexagon.Concrete.radical_values
+Polygon.Hexagon.Concrete.root_unit
+Polygon.Hexagon.Concrete.certificate
+Polygon.Tail.Fan.radial_pos
+Polygon.Tail.Fan.left_ray
+Polygon.Tail.Fan.right_ray
+Polygon.Tail.Fan.determinant
+Polygon.Tail.Fan.image
+Polygon.Tail.Fan.positive
+Polygon.Tail.Fan.substitution
+Polygon.Tail.Physical.algebra
+Polygon.Tail.Physical.on_moved
+Polygon.Tail.Physical.local_forms
+Polygon.Tail.Physical.assemble_matches
+Polygon.Tail.Physical.Pieces.estimates
+Polygon.Hexagon.Concrete.unity_values
+Polygon.Hexagon.Concrete.from_entries
+Polygon.Hexagon.Concrete.EntryData.generation
+Polygon.Capacity.SeriesInputs.hinge
+Polygon.CornerRate.Kernel.trace
+Polygon.CornerRate.Kernel.LocalKernel.expansion
+Polygon.CornerRate.Kernel.Identification.diagonal
+Polygon.Tail.marked_series
+Polygon.Tail.marked_estimates
+Polygon.Tail.marked_contours
+Polygon.Tail.physical_pieces
+Polygon.Tail.Physical.LipGraph.chain
+Polygon.Tail.Physical.graph
+Polygon.Tail.Physical.D_comp
+Polygon.Tail.Physical.pulled_scalar
+Polygon.Tail.Physical.d_ae
+Polygon.Tail.Fan.invert
+Polygon.Tail.Fan.glue
+Polygon.Tail.Fan.support
+Polygon.Tail.Fan.disjoint
+Polygon.Tail.Fan.crossing
+Polygon.Tail.Fan.triangle_cover
+Polygon.Tail.Fan.near_id
+Polygon.Tail.Fan.image_body
+Polygon.Tail.Fan.partitions
+Polygon.Tail.Physical.Tiling.forms
+Polygon.Tail.Physical.Tiling.integral
+Polygon.CornerRate.Kernel.WeakDirichlet.diagonal
+Polygon.CornerRate.Kernel.Dirichlet.localKernel
+Polygon.CornerRate.Kernel.identify
+Polygon.Hexagon.Concrete.Coordinates.of_rays
+Polygon.CornerRate.Kernel.translates_any
+Polygon.CornerRate.Kernel.segments_any
+Polygon.CornerRate.Kernel.open_survives
+Polygon.CornerRate.Kernel.closed_survives
+Polygon.CornerRate.Kernel.regular
+Polygon.CornerRate.Kernel.regular_family
+Polygon.CornerRate.Kernel.regular_diagonal
+Polygon.CornerRate.Kernel.regular_product
+Polygon.CornerRate.Kernel.Rows.trace_at
+Polygon.CornerRate.Kernel.Rows.expansion
+Polygon.CornerRate.Kernel.HeatEquation.diagonal
+Polygon.CornerRate.Kernel.annuli
+Polygon.CornerRate.Kernel.lebesgue
+Polygon.CornerRate.Kernel.layers
+Polygon.CornerRate.Kernel.osc_limit
+Polygon.CornerRate.Kernel.mass_limit
+Polygon.CornerRate.Kernel.initial_limit
+Polygon.CornerRate.Kernel.Represents.initial
+Polygon.CornerRate.Kernel.Evolution.diagonal
+Polygon.CornerRate.Kernel.no_touch
+Polygon.CornerRate.Kernel.time_continuous
+Polygon.CornerRate.Kernel.spatial_continuous
+Polygon.CornerRate.Kernel.killed_symm
+Polygon.CornerRate.Kernel.endpoint_integral
+Polygon.CornerRate.Kernel.mass_loss
+Polygon.CornerRate.Kernel.weakHeat_of_tests
+Polygon.CornerRate.Kernel.split_survival
+Polygon.CornerRate.Kernel.split_density
+Polygon.CornerRate.Kernel.Subdivision.reproduces
+Polygon.CornerRate.Kernel.diagonal_slope
+Polygon.CornerRate.Kernel.Reproduces.slope
+Polygon.CornerRate.Kernel.free_limit
+Polygon.CornerRate.Kernel.free_bound
+Polygon.CornerRate.Kernel.mean_swap
+Polygon.CornerRate.Kernel.InteriorLoss.compare
+Polygon.CornerRate.Kernel.Generator.derivative
+Polygon.CornerRate.Kernel.reproduces
+Polygon.CornerRate.Kernel.test_derivative
+Polygon.CornerRate.Kernel.nonneg_form
+Polygon.CornerRate.Kernel.form_limit
+Polygon.CornerRate.Kernel.energy_of_smooth_limit
+Polygon.CornerRate.Kernel.energy_of_lap_bound
+Polygon.CornerRate.Kernel.row_cost
+Polygon.CornerRate.Kernel.lap_bound
+Polygon.CornerRate.Kernel.row_energy
+Polygon.CornerRate.Kernel.evolution
+Polygon.CornerRate.Kernel.heat_diagonal
+Polygon.Tail.area_fan
+Polygon.Tail.area_segment
+Polygon.Tail.area_coeff
+Polygon.Tail.Fan.perimeter_sum
+Polygon.Tail.Fan.perimeter_analytic
+Polygon.Tail.Fan.normal_data
+Polygon.Tail.Fan.normal_cutoff
+Polygon.Tail.Fan.NormalData.edgeLength
+Polygon.Tail.Fan.NormalData.outward
+Polygon.CornerRate.Cyclic.mixed
+Polygon.Tail.Fan.NormalData.sample_mixed
+Polygon.CornerRate.Motion.fanSum_integrable
+Polygon.CornerRate.Motion.fan_bounds
+Polygon.Tail.marked_resolvent
+Polygon.Tail.arc_heat
+Polygon.Tail.arc_U
+Polygon.Tail.arc_terms
+Polygon.Tail.Arc.secant
+Polygon.Tail.Arc.smooth_constant
+Polygon.Tail.shape_terms
+Polygon.Tail.arc_straight
+Polygon.Tail.arc_sides
+Polygon.Tail.marked_arcs
+Polygon.physical_covers
+Polygon.Tail.Fan.angle_identify
+Polygon.Tail.Fan.angle_analytic
+Polygon.Tail.Fan.angleMean_invariant
+Polygon.Tail.Fan.angleCoeff_invariant
+Polygon.OrbitFactor.Invariants.triangle_dimension
+Polygon.OrbitFactor.selected_triangle_dimension
+Polygon.OrbitFactor.Low.linear_block_zero
+Polygon.OrbitFactor.Low.short_composition
+Polygon.OrbitFactor.Low.evaluate_row
+Polygon.OrbitFactor.Low.geometry_tests
+Polygon.Triangle.Shape.area_scale_coeff
+Polygon.Triangle.Shape.perimeter_scale_coeff
+Polygon.Triangle.Shape.angle_scale_coeff
+Polygon.Triangle.Shape.sum_shear
+Polygon.Triangle.Shape.perimeter_coeff23
+Polygon.Triangle.Shape.area_coeff23
+Polygon.Triangle.Shape.angle_coeff23
+Polygon.OrbitFactor.Low.triangle_span_test
+Polygon.OrbitFactor.Low.triangle_inputs
+Polygon.triangle_generation
+Polygon.OrbitFactor.Invariants.square_dimension
+Polygon.OrbitFactor.selected_square_dimension
+Polygon.OrbitFactor.Quad.rowEquiv_single
+Polygon.Square.Selected.unique
+Polygon.Square.Selected.isolated
+Polygon.Square.Sine.orthogonal
+Polygon.Square.Sine.complete
+Polygon.Square.Sine.tensor_orthogonal
+Polygon.Square.Sine.tensor_complete
+Polygon.Square.Domain.coords_volume
+Polygon.Square.Domain.wave_lipschitz
+Polygon.Square.Domain.mode_embed
+Polygon.Square.Domain.weak_of_classical
+Polygon.Square.Domain.mode_weak
+Polygon.Square.Domain.mode_orthogonal
+Polygon.Square.Domain.mode_complete
+Polygon.Square.System.exists_index
+Polygon.Square.System.not_simple
+Polygon.Square.System.resolution
+Polygon.Square.System.not_triple
+Polygon.Square.System.doublet
+Polygon.Square.square_doublet
+Polygon.Square.square_resolution
+Polygon.Square.start_spec
+Polygon.Square.System.normSine_dense
+Polygon.Square.System.expansion
+Polygon.Square.ratio_bound
+Polygon.Square.System.multiplier_summable
+Polygon.Square.System.reduced_series
+Polygon.Square.System.reduced_eval
+Polygon.Square.System.reduced_weak
+Polygon.Square.resonance_zero
+Polygon.Square.System.second_diag
+Polygon.Square.System.second_mix
+Polygon.Square.Domain.mode_grad
+Polygon.Square.Domain.mode_dx
+Polygon.Square.Domain.mode_dy
+Polygon.Square.Domain.load_mode
+Polygon.Square.Domain.exchange_wave
+Polygon.Square.Domain.stretch_doublet
+Polygon.Square.Domain.stretch_integral
+Polygon.Square.Domain.source_wave
+Polygon.Square.Domain.source_mode
+Polygon.Square.Domain.D₀
+Polygon.Square.Domain.direct_diag
+Polygon.Square.Domain.direct_mixed
+Polygon.Square.Domain.direct_expansion
+Polygon.Square.Domain.shear_doublet
+Polygon.Square.Domain.sourceLoad_mode
+Polygon.Square.Domain.swapLoad_mode
+Polygon.Square.Domain.directional_parts
+Polygon.Square.Domain.firstForm_mode
+Polygon.Square.Domain.firstForm_coeff
+Polygon.Square.Domain.firstMass_zero
+Polygon.Square.Domain.firstForm_zero
+Polygon.Square.Domain.response_weak
+Polygon.Square.Domain.responseY_weak
+Polygon.Square.Domain.diagonal_eq
+Polygon.Square.Domain.coupling_eq
+Polygon.Square.Domain.half_difference
+Polygon.Square.Domain.response_first
+Polygon.Square.Domain.responseY_first
+Polygon.Square.Domain.diagonal_formula
+Polygon.Square.Domain.coupling_formula
+Polygon.Square.MatrixSplit.Spectrum.formula
+Polygon.Square.MatrixSplit.Family.analyticAt
+Polygon.Square.MatrixSplit.Family.coefficients
+Polygon.Square.MatrixSplit.Family.fourth_limit
+Polygon.OrbitFactor.Quad.HasRow.quadratic
+Polygon.OrbitFactor.Quad.Coordinates.diagonal
+Polygon.OrbitFactor.Quad.Coordinates.cross
+Polygon.OrbitFactor.Quad.even_normalize
+Polygon.OrbitFactor.Quad.odd_normalize
+Polygon.OrbitFactor.Quad.Coordinates.even_split
+Polygon.OrbitFactor.Quad.Coordinates.odd_split
+Polygon.OrbitFactor.Quad.Physical.vertices
+Polygon.OrbitFactor.Quad.Physical.area_marked
+Polygon.OrbitFactor.Quad.Physical.paper_rows
+Polygon.OrbitFactor.Quad.Physical.paper_project
+Polygon.OrbitFactor.Quad.Physical.perimeter_row
+Polygon.OrbitFactor.Quad.Physical.coordinates
+Polygon.OrbitFactor.Quad.Physical.geometry
+Polygon.OrbitFactor.Quad.Physical.project_split
+Polygon.OrbitFactor.Quad.Physical.MatrixFamily.formula
+Polygon.OrbitFactor.Quad.Physical.MatrixFamily.even_frame
+Polygon.OrbitFactor.Quad.Physical.MatrixFamily.odd_frame
+Polygon.OrbitFactor.Quad.Physical.EvenFrame.row
+Polygon.OrbitFactor.Quad.Physical.OddFrame.row
+Polygon.OrbitFactor.Quad.Physical.Frames.rows
+Polygon.OrbitFactor.Quad.Physical.bilinear_images
+Polygon.OrbitFactor.Quad.Physical.map_images
+Polygon.OrbitFactor.Quad.Physical.homeo
+Polygon.OrbitFactor.Quad.Physical.jacobian
+Polygon.OrbitFactor.Quad.Physical.density_positive
+Polygon.OrbitFactor.Quad.Physical.substitution
+Polygon.OrbitFactor.Quad.Physical.graph_pullback
+Polygon.OrbitFactor.Quad.Physical.weak_forms
+Polygon.OrbitFactor.Quad.Physical.distortion
+Polygon.OrbitFactor.Quad.Weighted.expansion
+Polygon.OrbitFactor.Quad.Weighted.fourth_limit
+Polygon.OrbitFactor.Quad.Weighted.project
+Polygon.OrbitFactor.Quad.Weighted.even_profile
+Polygon.OrbitFactor.Quad.Weighted.odd_profile
+Polygon.OrbitFactor.Quad.Weighted.jet_limit
+Polygon.OrbitFactor.Quad.Weighted.jet_mem
+Polygon.OrbitFactor.Quad.Weighted.splitting_project
+Polygon.OrbitFactor.Quad.Weighted.matrix_symm
+Polygon.OrbitFactor.Quad.Weighted.matrix_value
+Polygon.OrbitFactor.Quad.Weighted.Limits.even_row
+Polygon.OrbitFactor.Quad.Weighted.Limits.odd_row
+Polygon.OrbitFactor.Quad.Weighted.Limits.rows
+Polygon.Square.Domain.responseUV_weak
+Polygon.Square.Domain.effective_half
+Polygon.Square.Domain.effective_even
+Polygon.Square.Domain.effective_odd
+Polygon.Square.Domain.effectiveMatrix_symm
+Polygon.Square.Domain.effectiveMatrix_half
+Polygon.Square.Domain.effectiveMatrix_odd
+Polygon.Square.Domain.effectiveMatrix_even
+Polygon.Square.System.reduced_bound
+Polygon.Square.System.reduced_defect
+Polygon.Square.System.complement_bound
+Polygon.Square.System.complement_limit
+Polygon.Square.MatrixSplit.similarity_limit
+Polygon.Square.MatrixSplit.residual_limit
+Polygon.Square.MatrixSplit.column_limit
+Polygon.OrbitFactor.Quad.Physical.full_graph
+Polygon.OrbitFactor.Quad.Physical.full_pull
+Polygon.OrbitFactor.Quad.Physical.normalized_spectrum
+Polygon.OrbitFactor.Quad.Physical.generalized_spectrum
+Polygon.OrbitFactor.Quad.Physical.moving_mode
+Polygon.Square.Domain.affine_diag
+Polygon.Square.Domain.affine_cross
+Polygon.Square.Domain.squareForm_bound
+Polygon.Square.Domain.squareForm_apply
+Polygon.Square.Domain.squareForm_integrable
+Polygon.Square.Domain.squareForm_add
+Polygon.Square.Domain.squareForm_mul
+Polygon.Square.Domain.base_pencil_eq_integral
+Polygon.Square.Domain.firstOperator_apply
+Polygon.Square.Domain.secondOperator_apply
+Polygon.Square.Domain.perturbation_forms
+Polygon.Square.Domain.firstForm_eq_integral
+Polygon.Square.Domain.secondForm_eq_integral
+Polygon.Square.MatrixSplit.quasi_limit
+Polygon.Square.MatrixSplit.weak_corrector_limit
+Polygon.Square.MatrixSplit.quasi_weighted_limit
+Polygon.Square.MatrixSplit.weak_defect_limit
+Polygon.Square.MatrixSplit.quasi_form_limit
+Polygon.Square.System.quasi_selected_limit
+Polygon.OrbitFactor.Quad.Weighted.columns
+Polygon.OrbitFactor.Quad.Weighted.density_eq
+Polygon.OrbitFactor.Quad.Weighted.half
+Polygon.OrbitFactor.Quad.Weighted.expansion_entries
+Polygon.OrbitFactor.Quad.Weighted.form_control
+Polygon.OrbitFactor.Quad.Weighted.mass_control
+Polygon.OrbitFactor.Quad.Weighted.pointwise
+Polygon.OrbitFactor.Quad.Weighted.expansion_pencil
+Polygon.OrbitFactor.Quad.Weighted.uniform_forms
+Polygon.OrbitFactor.Quad.Weighted.pair_spectrum
+Polygon.OrbitFactor.Quad.Weighted.correct_weak
+Polygon.OrbitFactor.Quad.Weighted.entries
+Polygon.OrbitFactor.Quad.Weighted.limits
+Polygon.OrbitFactor.Quad.Weighted.square_rows
+Polygon.RankInput.square
+Polygon.square_generation
+Polygon.Chart.vanishing_secant
+Polygon.Chart.polygon_local
+Polygon.Atlas.polygon_stability
+Polygon.LocalPolygonStability.finite
+Polygon.PolygonStability.finite
+Polygon.marked_polygon_stability
+Polygon.physical_polygon_stability
+Polygon.square_local_stability
+Polygon.square_local_finite
+Polygon.CornerRate.Polytope.regular_excludes_interval
+Polygon.CornerRate.Polytope.recorded_tie
+Polygon.CornerRate.Polytope.fan_card
+Polygon.CornerRate.Polytope.tangent_gap
+Polygon.CornerRate.Polytope.lower
+Polygon.CornerRate.Polytope.regular_of_count
+Polygon.NGon.enumerate
+Polygon.hull_limit
+Polygon.slope_limit
+Polygon.scaled_limit
+Polygon.isospectral_area_perimeter
+Polygon.regular_hull_rigidity
+Polygon.regular_hull_unique
+Polygon.polygon_localize
+Polygon.LocalPolygonStability.unrestricted
+Polygon.square_polygon_stability
+Polygon.square_finite
+Polygon.square_inverse
+Polygon.PhysicalRank.rank
+Polygon.physical_inverse
+Polygon.hexagon_polygon_stability
+Polygon.general_polygon_stability
+Polygon.Hexagon.Physical.data
+Polygon.Hexagon.Physical.generation
+Polygon.Hexagon.Physical.data_of_raw
+Polygon.CornerRate.Angle.SectorTrace.classical
+Polygon.CornerRate.Angle.AngularExpansion.classical
+Polygon.CornerRate.Angle.SectorDiagonal.classical
+Polygon.Capacity.BesselInputs.series
+Polygon.Capacity.BesselInputs.hinge
+Polygon.Capacity.Dirichlet.BesselData.series
+Polygon.CornerRate.Tight.centered_prod
+Polygon.CornerRate.Tight.combined_variance
+Polygon.CornerRate.Tight.split_cost
+Polygon.CornerRate.Cameron.lift_velocity
+Polygon.CornerRate.Cameron.double_upper
+Polygon.Hinge.Tent.FourBridge.square
+Polygon.Hinge.Tent.FourBridge.split_lift
+Polygon.Hinge.Tent.FourBridge.closed_upper
+Polygon.Hinge.Tent.FourBridge.paths_law
+Polygon.Hinge.Tent.FourBridge.upper
+Polygon.Hinge.Tent.FourBridge.gaussian_open
+Polygon.Hinge.Tent.FourBridge.law_mean
+Polygon.Hinge.Tent.FourBridge.small
+Polygon.Hinge.Tent.FourBridge.b_eq
+Polygon.Hinge.Tent.FourBridge.M_loop
+Polygon.Hinge.Tent.FourBridge.M_sq
+Polygon.Hinge.Tent.FourBridge.M_rest
+Polygon.Hinge.Tent.FourBridge.scalar_independent
+Polygon.Hinge.Tent.FourBridge.M_law
+Polygon.Hinge.Tent.FourBridge.M_interval
+Polygon.Hinge.Tent.FourBridge.midpoint
+Polygon.Hinge.Tent.FourBridge.joint_law
+Polygon.Hinge.Tent.FourBridge.independent
+Polygon.Hinge.Tent.FourBridge.mix_law
+Polygon.Hinge.Tent.FourBridge.projection
+Polygon.Hinge.Tent.FourBridge.pinned
+Polygon.Hinge.Tent.FourBridge.independent_product
+Polygon.Hinge.Tent.FourBridge.excursion
+Polygon.Hinge.Tent.FourBridge.scalar_tail
+Polygon.Hinge.Tent.FourBridge.scalar_ge
+Polygon.Hinge.Tent.FourBridge.W_norm
+Polygon.Hinge.Tent.FourBridge.supTest_bound
+Polygon.Hinge.Tent.FourBridge.supTest_law
+Polygon.Hinge.Tent.FourBridge.axis_norm
+Polygon.Hinge.Tent.FourBridge.point_norm
+Polygon.Hinge.Tent.FourBridge.direction_meas
+Polygon.Hinge.Tent.FourBridge.reflect_preserving
+Polygon.Hinge.Tent.FourBridge.joint
+Polygon.CornerRate.Kernel.row_test_swap
+Polygon.CornerRate.Kernel.Rows.coeff_add
+Polygon.CornerRate.Kernel.Rows.pointwise
+Polygon.CornerRate.Kernel.Rows.pointwise_kernel
+Polygon.CornerRate.Kernel.pointMode_ae
+Polygon.CornerRate.Kernel.pointwise_diagonal
+Polygon.SideKernel.bridge_values
+Polygon.Strict.local_helmholtz
+Polygon.Capacity.BoundaryInputs.bessel
+Polygon.Capacity.BoundaryInputs.hinge
+Polygon.Capacity.SectorInputs.bessel
+Polygon.Capacity.PlanarInputs.bessel
+Polygon.Capacity.ModeInputs.sector
+Polygon.Hexagon.Graded.actual_grading
+Polygon.Hexagon.Graded.numbers_represent
+Polygon.Hexagon.Graded.finite_data
+Polygon.Hexagon.Physical.distinct
+Polygon.Hexagon.Physical.weighted_value
+Polygon.CornerRate.Sector.semigroup
+Polygon.CornerRate.Sector.GaussianModes.expansion
+Polygon.CornerRate.Sector.Propagation.modes
+Polygon.PathData.physical
+Polygon.polygon_inverse_of_paths
+Polygon.concrete_inverse
+Polygon.CornerRate.Sector.Caloric.solution
+Polygon.CornerRate.Sector.pulse_lap
+Polygon.CornerRate.Sector.packet_caloric
+Polygon.CornerRate.Sector.propagation
+Polygon.CornerRate.Sector.classical_polygon
+Polygon.Hexagon.Graded.residues
+Polygon.Hexagon.Graded.specializes
+Polygon.Hexagon.Graded.data_final
+Polygon.Hexagon.Graded.actual
+Polygon.Hexagon.Graded.generation
+Polygon.Hexagon.Packet.Estimates.bounds
+Polygon.Hexagon.Packet.Estimates.generation
+Polygon.Capacity.Corner.actual_small
+Polygon.Capacity.CornerInputs.boundary
+Polygon.Capacity.CornerInputs.hinge
+Polygon.CornerRate.Kernel.spectral_fiber
+Polygon.CornerRate.Kernel.pointMode_fiber
+Polygon.CornerRate.Kernel.invariant_of_paths
+Polygon.CornerRate.Kernel.invariant_shift
+Polygon.CornerRate.Kernel.invariant_reflection
+Polygon.SideKernel.Traces.cont
+Polygon.SideKernel.Traces.matching
+Polygon.SideKernel.side_affine
+Polygon.SideKernel.side_shift
+Polygon.SideKernel.side_reflect
+Polygon.SideKernel.side_normal
+Polygon.SideKernel.Traces.symmetry
+Polygon.SideKernel.Traces.one
+Polygon.SideKernel.Traces.boundary
+Polygon.regular_inverse
+Polygon.triangle_stability
+Polygon.triangle_inverse
+Polygon.triangle_finite
+Polygon.hexagon_stability
+Polygon.WaveData.path
+Polygon.WaveData.small
+Polygon.WaveData.stability
+Polygon.trace_inverse
+Polygon.CornerRate.Sector.diagonal_series
+Polygon.CornerRate.Sector.sector_diagonal
+Polygon.CornerRate.Sector.wedge_diagonal
+Polygon.CornerRate.Sector.wedge_formula
+Polygon.Hinge.Tent.FourBridge.Conditioned.wedge
+Polygon.Hinge.Tent.FourBridge.positive_bridge
+Polygon.Hinge.Tent.FourBridge.positive_scaled
+Polygon.Hinge.Tent.FourBridge.positive_scaled_add
+Polygon.Hinge.Tent.FourBridge.cdf_inverse
+Polygon.Hinge.Tent.FourBridge.inverse_cdf
+Polygon.Hinge.Tent.FourBridge.cosine_integral
+Polygon.Hinge.Tent.FourBridge.oriented_law
+Polygon.Hinge.Tent.FourBridge.side_coordinates
+Polygon.Hinge.Tent.FourBridge.Conditioned.comparison
+Polygon.Hinge.Tent.FourBridge.PositiveBridge.conditioned
+Polygon.Hinge.Tent.FourBridge.windows_generate
+Polygon.Hinge.Tent.FourBridge.windows_ext
+Polygon.Hinge.Tent.FourBridge.FiniteBridge.positive_bridge_law
+Polygon.Hexagon.Packet.Inputs.bounds
+Polygon.Hexagon.Packet.Local.remainder
+Polygon.Strict.continuous_trace
+Polygon.Strict.continuous_extension
+Polygon.Capacity.ContinuousInputs.bessel
+Polygon.Capacity.ContinuousInputs.hinge
+Polygon.WaveEstimates.data
+Polygon.WaveEstimates.small
+Polygon.finite_bridge_inverse
+Polygon.Hinge.Tent.FourBridge.Scalar.split_law
+Polygon.Hinge.Tent.FourBridge.Scalar.recurse
+Polygon.Hinge.Tent.FourBridge.Scalar.measure_empty
+Polygon.Hinge.Tent.FourBridge.Scalar.recurse_real
+Polygon.Hinge.Tent.FourBridge.Radial.recurse_real
+Polygon.Hinge.Tent.FourBridge.Radial.recurse_integrable
+Polygon.Hinge.Tent.FourBridge.Radial.rotation
+Polygon.Hinge.Tent.FourBridge.Radial.split_law
+Polygon.Hinge.Tent.FourBridge.grid_induction
+Polygon.Hinge.Tent.FourBridge.transverse_window
+Polygon.Hinge.Tent.FourBridge.Spherical.act_preserving
+Polygon.Hinge.Tent.FourBridge.Spherical.cap_measure
+Polygon.Hinge.Tent.FourBridge.Spherical.cone_sections
+Polygon.Hinge.Tent.FourBridge.Spherical.cap_area
+Polygon.Hinge.Tent.FourBridge.Spherical.area
+Polygon.Hinge.Tent.FourBridge.Spherical.latitude_law
+Polygon.Hinge.Tent.FourBridge.Spherical.axial_density
+Polygon.Hinge.Tent.FourBridge.Spherical.tilted_law
+Polygon.Hinge.Tent.FourBridge.Spherical.weighted_integral
+Polygon.Hinge.Tent.FourBridge.Spherical.shell
+Polygon.Hinge.Tent.FourBridge.Spherical.polar
+Polygon.Hinge.Tent.FourBridge.Spherical.polar_on
+Polygon.Hinge.Tent.FourBridge.Spherical.shell_any
+Polygon.Hinge.Tent.FourBridge.Spherical.average_step
+Polygon.Hinge.Tent.FourBridge.Spherical.spherical_identity
+Polygon.Hinge.Tent.FourBridge.Spherical.meridian
+Polygon.Hinge.Tent.FourBridge.Spherical.sampled_surface
+Polygon.Hinge.Tent.FourBridge.finite_law
+Polygon.Hinge.Tent.FourBridge.positive_law
+Polygon.Hinge.Tent.FourBridge.conditioned
+Polygon.Hinge.Tent.FourBridge.polygon_comparison
+Polygon.Hinge.Tent.FourBridge.wedge_formula
+Polygon.Strict.weak_decay
+Polygon.Strict.weak_lipschitz
+Polygon.Capacity.Dirichlet.Family.uniform_modes
+Polygon.Capacity.Dirichlet.Family.continuous_modes
+Polygon.Capacity.HelmInputs.hinge
+Polygon.Hexagon.Packet.Patches.bounds
+Polygon.Hexagon.Packet.Expansion.bounds
+Polygon.WaveBounds.data
+Polygon.WaveBounds.small
+Polygon.boundary_inverse
+Polygon.Hexagon.Packet.mode_discs
+Polygon.Hexagon.Packet.Expansion.closed
+Polygon.Hexagon.Packet.Patches.closed
+Polygon.Capacity.Dirichlet.Basis.orient_mean
+Polygon.Capacity.Dirichlet.Setting.mean_nonneg
+Polygon.CornerRate.Kernel.killed_pos
+Polygon.CornerRate.Kernel.ground_ne
+Polygon.CornerRate.Kernel.ground_product_pos
+Polygon.CornerRate.Kernel.ground_orientation
+Polygon.CornerRate.Kernel.pointMode_lipschitz
+Polygon.CornerRate.Kernel.pointMode_continuous
+Polygon.SideKernel.Extension.amplitude_ne
+Polygon.SideKernel.Extension.lead
+Polygon.WaveRemainders.data
+Polygon.WaveRemainders.small
+Polygon.regularity_inverse
+Polygon.Tail.Physical.recover
+Polygon.Tail.Physical.weak_expansion
+Polygon.Tail.Physical.weak_ground
+Polygon.CornerRate.Kernel.strict_mean
+Polygon.CornerRate.Kernel.positive_representative
+Polygon.Strict.Helm.reflection
+Polygon.Strict.Helm.prolong_smooth
+Polygon.SideKernel.extension
+Polygon.SideKernel.canonical_traces
+Polygon.SideKernel.actual_ground
+Polygon.SideKernel.actual_weight
+Polygon.SideKernel.parametrized_value
+Polygon.SideKernel.Traces.planar_combo
+Polygon.SideKernel.planar_canonical
+Polygon.Capacity.Dirichlet.Family.outer_energy
+Polygon.Capacity.Dirichlet.Family.mass_subsequence
+Polygon.Capacity.Dirichlet.Family.weak_limit
+Polygon.Capacity.Dirichlet.Family.away
+Polygon.Capacity.Dirichlet.lip_mass_limit
+Polygon.Capacity.Dirichlet.Setting.weak_mean
+Polygon.Capacity.Dirichlet.Setting.scalar_positive
+Polygon.Capacity.Dirichlet.Family.mass_orth
+Polygon.Capacity.Dirichlet.Setting.limiting_basis
+Polygon.Capacity.Dirichlet.LimitModes.sign
+Polygon.Capacity.Dirichlet.LimitModes.expands
+Polygon.Capacity.Dirichlet.LimitModes.rep_ae
+Polygon.Capacity.Dirichlet.LimitModes.dot
+Polygon.Capacity.Dirichlet.LimitModes.rotates
+Polygon.Capacity.Dirichlet.Setting.converging
+Polygon.Capacity.Dirichlet.Converging.ground_pos
+Polygon.Capacity.Dirichlet.Converging.boundary
+Polygon.Capacity.Dirichlet.Converging.toModes
+Polygon.Hexagon.Packet.Quadratic.actual_phase
+Polygon.Hexagon.Packet.Quadratic.transform_det
+Polygon.Hexagon.Packet.Charts.closed
+Polygon.Hexagon.Packet.average_error
+Polygon.Hexagon.Packet.Propagation.remainder
+Polygon.Hexagon.Packet.Windows.expansion
+Polygon.Hexagon.Packet.Windows.closed
+Polygon.MovingEstimates.helm
+Polygon.moving_inverse
+Polygon.moving_small
+Polygon.moving_hexagon
+Polygon.moving_estimates
+Polygon.SideKernel.Edge.normal_uniform
+Polygon.SideKernel.Edge.grad
+Polygon.SideKernel.Edge.target
+Polygon.SideKernel.Edge.patch
+Polygon.SideKernel.Edge.panels
+Polygon.SideKernel.Edge.compatible
+Polygon.low_order_inverse
+Polygon.near_triangle_convex
+Polygon.near_square_convex
+Polygon.wave_inverse
+Polygon.general_wave_inverse
+Polygon.convex_three_four
+Polygon.convex_high_order
+Polygon.OrbitMark.Closing.CyclicArms.retained
+Polygon.OrbitMark.Closing.CyclicArms.pair
+Polygon.OrbitMark.Closing.CyclicArms.product_junction
+Polygon.Transfer.BandProof.cyclic
+Polygon.Transfer.BandProof.prefixes
+Polygon.Transfer.Ray.Realized.unique
+Polygon.Transfer.CircuitFamily.Approximation.bounds
+Polygon.Transfer.BandFormula.words
+Polygon.Hexagon.Packet.Localizations.expansion
+Polygon.Hexagon.Packet.Localizations.closed
+Polygon.Transfer.Shear.length_square
+Polygon.Hexagon.Packet.Strict.LocalKernels.angular
+Polygon.Hexagon.Packet.Strict.LocalKernels.rate
+Polygon.Transfer.Shear.strict_joint
+Polygon.Transfer.Shear.no_period
+Polygon.Transfer.Shear.force_pieces
+Polygon.Transfer.Shear.period_square
+Polygon.OrbitMark.Closing.CyclicArms.Nested.positions
+Polygon.OrbitMark.Closing.CyclicArms.Nested.signs
+Polygon.OrbitMark.Closing.CyclicArms.Nested.sum_invariant
+Polygon.OrbitMark.Closing.CyclicArms.signed_arms
+Polygon.OrbitMark.Closing.pole_saturation
+Polygon.Transfer.LabelData.Arrangement.prod_factor
+Polygon.Transfer.LabelData.Arrangement.actual_product
+Polygon.Transfer.LabelData.Arrangement.physical_weight
+Polygon.Transfer.BandProof.labelled
+Polygon.Transfer.ClearAt.inv
+Polygon.Transfer.ClearAt.sum
+Polygon.Transfer.ClearAt.prod
+Polygon.Transfer.Shear.Prefix.extend
+Polygon.Transfer.Shear.Prefix.specialize
+Polygon.Transfer.Shear.Prefix.continue_moment
+Polygon.Transfer.Shear.Selection.arguments
+Polygon.Transfer.Shear.Selection.forced
+Polygon.Transfer.Shear.Selection.excludes
+Polygon.Transfer.Shear.Prefix.selection
+Polygon.Transfer.Shear.Label.Motion.first
+Polygon.Transfer.NormalForm.StrictWindow.integral
+Polygon.Transfer.NormalForm.Propagation.remainder
+Polygon.Transfer.NormalForm.Propagation.approximation
+Polygon.Transfer.NormalForm.Windows.approximation
+Polygon.Hexagon.Packet.Strict.terminal_gradient
+Polygon.Hexagon.Packet.Strict.Clearance.rate
+Polygon.Hexagon.Packet.Strict.Exterior.rate
+Polygon.Hexagon.Packet.Strict.smooth_inverse
+Polygon.Hexagon.Packet.Strict.smooth_mask
+Polygon.Hexagon.Packet.Strict.chart_bound
+Polygon.Hexagon.Packet.Partitions.localizations
+Polygon.Hexagon.Packet.Partitions.generation
+Polygon.Transfer.ClearAt.cone_weight
+Polygon.Transfer.ClearAt.diffraction_weight
+Polygon.Transfer.ClearAt.dual
+Polygon.Transfer.ClearAt.cotangent
+Polygon.Transfer.Shear.Label.clear_form
+Polygon.Transfer.Shear.Order.clear_product
+Polygon.Transfer.Shear.Order.clear_covector
+Polygon.Transfer.Shear.Order.continuation
+Polygon.Transfer.Shear.Prefix.physical
+Polygon.Transfer.Shear.Prefix.physical_family
+Polygon.Transfer.Shear.Order.LocalTrace.band
+Polygon.Transfer.Shear.Selection.recovery
+Polygon.Transfer.Shear.Order.Outside.first
+Polygon.Transfer.Shear.Order.Outside.second
+Polygon.Transfer.Shear.Order.double_residue
+Polygon.Transfer.NormalForm.PhysicalWindows.approximation
+Polygon.Transfer.NormalForm.Sobolev.major_le
+Polygon.Transfer.NormalForm.JetWindows.approximation
+Polygon.Hexagon.Packet.Itineraries.split
+Polygon.Hexagon.Packet.ClassifiedTraces.partitions
+Polygon.Hexagon.Packet.PhysicalCharts.localizations
+Polygon.Hexagon.Packet.PhysicalCharts.closed
+Polygon.Hexagon.Packet.PhysicalCharts.generation
+Polygon.Transfer.Shear.Order.Test.slide_avoid
+Polygon.Transfer.Shear.Order.Outside.sweep_first
+Polygon.Transfer.Shear.Order.Port.product
+Polygon.Transfer.Shear.Order.Lift.factor
+Polygon.Transfer.Shear.Order.Ports.initial
+Polygon.Transfer.Shear.Order.Ports.wrap
+Polygon.Transfer.Shear.Order.Compressed.extend
+Polygon.Transfer.Shear.Order.Segment.port
+Polygon.Transfer.Shear.Order.Segment.extend
+Polygon.Transfer.Shear.Order.Ends.wrap
+Polygon.Transfer.Shear.Order.Aligned.ports
+Polygon.Transfer.Shear.Order.Aligned.extend
+Polygon.Transfer.Shear.Order.StringOf.compress
+Polygon.Transfer.Shear.Order.StringOf.physical
+Polygon.Transfer.Shear.Order.StringOf.two
+Polygon.Transfer.Shear.Order.StringOf.propagation
+Polygon.Transfer.Shear.Order.Double.shifts
+Polygon.Transfer.Shear.Axis.no_split
+Polygon.Transfer.Shear.Axis.Pictures.readout
+Polygon.Transfer.NormalForm.joint_branch
+Polygon.Transfer.NormalForm.SmoothWindows.approximation
+Polygon.Transfer.NormalForm.Schedule.split
+Polygon.Transfer.NormalForm.LocalPropagation.approximation
+Polygon.Hexagon.Packet.Front.jump
+Polygon.Hexagon.Packet.Front.stationary_sum
+Polygon.Hexagon.Packet.Front.Parametrix.strict
+Polygon.Hexagon.Packet.Front.principal_local
+Polygon.Hexagon.Packet.Front.angular_average
+Polygon.Transfer.Shear.Order.legal.total
+Polygon.Transfer.Shear.Order.legal.orientation
+Polygon.Transfer.Shear.Order.StringOf.net
+Polygon.Transfer.Shear.Order.StringOf.removed
+Polygon.Transfer.Shear.Order.Segment.traversal
+Polygon.Transfer.Shear.Order.Segment.product
+Polygon.Transfer.Shear.Order.forward_chord
+Polygon.Transfer.Shear.Order.backward_chord
+Polygon.Transfer.Shear.Order.Segment.final_product
+Polygon.Transfer.Shear.Order.StringOf.terminal
+Polygon.Transfer.Shear.Order.last_avoid
+Polygon.Transfer.Shear.Order.final_regular
+Polygon.Transfer.Shear.Order.StringOf.approach
+Polygon.Transfer.Shear.Order.band_residues
+Polygon.Transfer.Shear.Catalog.residues
+Polygon.Transfer.Shear.Catalogs.bands
+Polygon.local_wave_inverse
+Polygon.local_wave_high
+Polygon.Transfer.Shear.Core.winding
+Polygon.Transfer.Shear.Core.arms
+Polygon.Transfer.Shear.Core.Layout.band
+Polygon.Transfer.Shear.Core.specialize
+Polygon.Transfer.Shear.Core.transverse_arm
+Polygon.Transfer.NormalForm.Schedule.equation_test
+Polygon.Transfer.NormalForm.Schedule.mode_test
+Polygon.Transfer.NormalForm.ShortPropagation.jets
+Polygon.Hexagon.Packet.Spectral.rapid_local
+Polygon.Hexagon.Packet.LocalCharts.localizations
+Polygon.Hexagon.Packet.LocalCharts.closed
+Polygon.Transfer.ClearAt.plane
+Polygon.Transfer.Shear.Label.vary_at
+Polygon.Transfer.Shear.Label.outer_zero
+Polygon.Transfer.Shear.Label.specialization
+Polygon.Transfer.Shear.Label.special_ne
+Polygon.Transfer.Shear.Label.clear_vary
+Polygon.Transfer.BandProof.integers
+Polygon.Transfer.BandProof.inner_grid
+Polygon.Transfer.Shear.Order.continue_inner
+Polygon.Transfer.Shear.Order.StringOf.inner_approach
+Polygon.Transfer.Shear.Order.inner_residues
+Polygon.Transfer.Shear.Order.StringOf.inner_result
+Polygon.Transfer.Shear.TwistCatalog.residues
+Polygon.Transfer.Shear.TwistCatalogs.bands
+Polygon.twist_wave_inverse
+Polygon.twist_wave_high
+Polygon.Hexagon.Packet.Energy.finite_speed
+Polygon.Hexagon.Packet.Spectral.finite_speed
+Polygon.Hexagon.Packet.Spectral.Gap.localCos_zero
+Polygon.Hexagon.Packet.Spectral.off_band
+Polygon.Hexagon.Packet.Spectral.blocked_zero
+Polygon.Hexagon.Packet.Itineraries.blocked_discrepancy
+Polygon.Transfer.NormalForm.CosinePropagation.short
+Polygon.Transfer.NormalForm.Schedule.local_wave_test
+Polygon.Transfer.Shear.Core.check_iff
+Polygon.Transfer.Shear.Core.checked_copy
+Polygon.Transfer.Shear.Order.trajectory
+Polygon.Transfer.Shear.Order.stable
+Polygon.Transfer.Shear.Selection.recovery_from_launch
+Polygon.Mirror.Cylinder.angular_second
+Polygon.Mirror.Cylinder.alternating_residual
+Polygon.Mirror.Cylinder.turned_formula
+Polygon.Mirror.Cylinder.turn_sum
+Polygon.Mirror.Cylinder.even_turns
+Polygon.Mirror.Cylinder.odd_turns
+Polygon.Mirror.Cylinder.centered_total
+Polygon.Mirror.Cylinder.even_lengths
+Polygon.Mirror.Cylinder.odd_lengths
+Polygon.Mirror.Cylinder.projection_eq
+Polygon.Mirror.Cylinder.spec_coordinates
+Polygon.Mirror.Cylinder.quadratic_side
+Polygon.Transfer.Shear.Label.extend_strip
+Polygon.Transfer.Shear.Label.normalize_special
+Polygon.Transfer.Shear.Label.side_row
+Polygon.Mirror.angular_mirrored
+Polygon.Transfer.Shear.Order.edgeG_frame
+Polygon.Transfer.Shear.Order.edgeG_copy
+Polygon.Transfer.Shear.Order.StringOf.reference_runs
+Polygon.Transfer.Shear.Order.StringOf.twist_alignment
+Polygon.Hexagon.Packet.Energy.Patch.compare
+Polygon.Transfer.NormalForm.Cone.setup
+Polygon.Transfer.NormalForm.Cone.Gate.uniform
+Polygon.Transfer.NormalForm.Cone.physical_eq
+Polygon.Transfer.NormalForm.Cone.Windows.jet
+Polygon.Transfer.NormalForm.Cone.Windows.patched
+Polygon.Transfer.Shear.Core.beam_deriv
+Polygon.Transfer.Shear.Core.beamRate_eq
+Polygon.Transfer.Shear.Core.ray_deriv
+Polygon.Transfer.Shear.Core.telescope
+Polygon.Transfer.Shear.Core.stairs_deriv
+Polygon.Transfer.Shear.Core.stairs_project
+Polygon.Transfer.Shear.Core.stairs_translation
+Polygon.Transfer.Shear.Core.stairs_vector
+Polygon.Transfer.Shear.Core.full_period
+Polygon.Transfer.Shear.Core.strip_of_printed
+Polygon.Transfer.Shear.Core.printed_winding
+Polygon.Transfer.Shear.Core.Layout.row_strip
+Polygon.Transfer.Shear.Core.Layout.side_formula
+Polygon.Transfer.Shear.Core.Layout.independent
+Polygon.Transfer.Shear.Core.Layout.retwist
+Polygon.Transfer.Shear.Core.Layout.integer_twists
+Polygon.Transfer.Shear.Core.many_templates
+Polygon.Transfer.Shear.Order.chordModel_form
+Polygon.Transfer.Shear.Order.StringOf.physical_alignment
+Polygon.Transfer.Shear.IntegerStrings.catalogs
+Polygon.Hexagon.Packet.Spectral.Agreement.of_points
+Polygon.Hexagon.Packet.Spectral.Agreement.cosine
+Polygon.Hexagon.Packet.Spectral.Agreement.localCos_eq
+Polygon.Hexagon.Packet.Spectral.Charts.word_eq
+Polygon.Hexagon.Packet.Spectral.Charts.corners
+Polygon.Hexagon.Packet.Spectral.Charts.raw_reduction
+Polygon.Transfer.NormalForm.Cone.Legal.control
+Polygon.Transfer.NormalForm.Cone.prepare
+Polygon.Transfer.NormalForm.Cone.MovingWindows.jet
+Polygon.Transfer.NormalForm.Cone.MovingWindows.patched
+Polygon.Transfer.NormalForm.Cone.marked_near
+Polygon.Transfer.Shear.IntegerStrings.of_all
+Polygon.Transfer.Shear.Core.CylinderData.catalogs
+Polygon.cylinder_wave_high
+Polygon.cylinder_wave_inverse
+Polygon.Transfer.Shear.Axis.Fan.bounded
+Polygon.Transfer.Shear.Axis.Fan.Has.vertical
+Polygon.Transfer.Shear.Axis.canonical_reflects
+Polygon.Transfer.Shear.Axis.canonical_target
+Polygon.Transfer.Shear.Axis.canonical_double
+Polygon.Transfer.Shear.Axis.Atlas.break_at_first
+Polygon.Transfer.Shear.Axis.angular_ambiguity
+Polygon.Transfer.Shear.Axis.Atlas.isolated_bearing
+Polygon.Transfer.Shear.Core.FanTests.catalogs
+Polygon.Transfer.Shear.Core.Layout.possible_bearing
+Polygon.Transfer.NormalForm.Cone.shiftCut_exact
+Polygon.Transfer.NormalForm.Cone.source_eq
+Polygon.Transfer.NormalForm.Cone.target_eq
+Polygon.Transfer.NormalForm.Cone.siteIntegral_eq
+Polygon.Transfer.NormalForm.Cone.plan_at_midpoints
+Polygon.Transfer.NormalForm.Cone.SiteWindows.moving
+Polygon.Transfer.NormalForm.Sectors.half_reduction
+Polygon.Hexagon.Packet.Spectral.Charts.uniform_reduction
+Polygon.Hexagon.Packet.Spectral.Charts.half_reduction
+Polygon.fan_wave_high
+Polygon.fan_wave_inverse
+Polygon.Transfer.Shear.Label.available
+Polygon.Transfer.Shear.bearing_index
+Polygon.Transfer.Shear.Billiard.unit_gap
+Polygon.Transfer.Shear.Billiard.length_two
+Polygon.Transfer.Shear.Billiard.direct
+Polygon.Transfer.Shear.Billiard.short_step
+Polygon.Transfer.Shear.Billiard.short_bearing
+Polygon.Transfer.Shear.Label.launch
+Polygon.Transfer.Shear.Label.launch_of_shift
+Polygon.Transfer.Shear.Axis.canonical_available
+Polygon.Transfer.Shear.Axis.direct_available
+Polygon.Transfer.Shear.Axis.canonical_ray
+Polygon.Transfer.NormalForm.Sectors.smooth_setup
+Polygon.Transfer.NormalForm.Sectors.Setup.live_split
+Polygon.Transfer.NormalForm.Sectors.Setup.sector_estimate
+Polygon.Transfer.NormalForm.Sectors.RegionModels.assemble
+Polygon.Transfer.NormalForm.Sectors.RegionWindows.sectors
+Polygon.Transfer.NormalForm.Sectors.RegionWindows.approximation
+Polygon.Hexagon.Packet.Spectral.Charts.sector_reduction
+Polygon.Hexagon.Packet.Spectral.Region.heat_identity
+Polygon.Hexagon.Packet.Spectral.Region.wall_kernel
+Polygon.Transfer.Shear.SameProng.distance
+Polygon.Transfer.Shear.Label.copy_of_base
+Polygon.Transfer.Shear.Label.FromShort.copy
+Polygon.Transfer.Shear.Core.Layout.copy_length
+Polygon.Transfer.Shear.Core.Layout.copy_angles
+Polygon.Transfer.Shear.Core.Layout.word_bound
+Polygon.Transfer.Shear.Core.Layout.finite_tests
+Polygon.Transfer.Shear.Core.Layout.recover
+Polygon.Transfer.Shear.Billiard.axial_direct
+Polygon.Transfer.Shear.Billiard.launch_vector
+Polygon.Transfer.Shear.Axis.canonical_trajectory
+Polygon.Transfer.Shear.Axis.canonical_physical
+Polygon.Transfer.Shear.Axis.half_length
+Polygon.Transfer.Shear.Axis.Strips.Itinerary.casts.twist
+Polygon.Transfer.Shear.Axis.Strips.Itinerary.casts.untwist
+Polygon.Transfer.Shear.Axis.Strips.canonical_diagonal
+Polygon.Hexagon.Packet.Spectral.Region.wave_images
+Polygon.Hexagon.Packet.Spectral.Region.window_images
+Polygon.Hexagon.Packet.Spectral.Region.wave_rigid
+Polygon.Hexagon.Packet.Spectral.Region.Response.unique
+Polygon.Hexagon.Packet.Spectral.Region.sector_response
+Polygon.Hexagon.Packet.Spectral.Region.sector_window
+Polygon.Hexagon.Packet.Spectral.Region.sector_kernel
+Polygon.Hexagon.Packet.Spectral.Weierstrass.gaussian_unique
+Polygon.Transfer.NormalForm.Sectors.integral_eq
+Polygon.Transfer.NormalForm.Sectors.Setup.heat
+Polygon.Transfer.NormalForm.Sectors.inward_of_entry
+Polygon.Transfer.NormalForm.Sectors.tapered_integral
+Polygon.Transfer.NormalForm.Cone.kernel_reverse
+Polygon.Transfer.Shear.Across.undo
+Polygon.Transfer.Shear.Projected.base
+Polygon.Transfer.Shear.CutTable.down
+Polygon.Transfer.Shear.CutTable.inclined
+Polygon.Transfer.Shear.CutTable.untwist
+Polygon.Transfer.Shear.Core.Layout.every_test
+Polygon.Transfer.Shear.SameProng.grid
+Polygon.Transfer.Shear.Projected.framed
+Polygon.Transfer.Shear.CutTable.recut
+Polygon.Transfer.Shear.Core.Layout.physical_recovery
+Polygon.Hexagon.Packet.Spectral.Charts.standard_reduction
+Polygon.Hexagon.Packet.Spectral.Charts.hybrid_reduction
+Polygon.Transfer.Shear.Axis.Strips.local_physical
+Polygon.Transfer.Shear.Axis.Strips.LocalCharts.folds
+Polygon.CornerRate.Sector.besselSeries_eq
+Polygon.CornerRate.Sector.full_series
+Polygon.CornerRate.Angle.Sommerfeld.pole_unique
+Polygon.Hexagon.Packet.Spectral.Recovery.mass_lower
+Polygon.Transfer.Shear.Spelling.delete_pair
+Polygon.Transfer.Shear.Spelling.move_reduce
+Polygon.Transfer.Shear.Spelling.length
+Polygon.Transfer.Shear.Billiard.Pass.reduced
+Polygon.Transfer.Shear.Spelling.test_iff
+Polygon.Transfer.Shear.Label.trimmed_first
+Polygon.Transfer.Shear.Core.Layout.clean_recovery
+Polygon.Transfer.Shear.Core.Layout.routes
+Polygon.Transfer.Shear.Core.Layout.route_twists
+Polygon.Transfer.Shear.Core.Routed.catalogs
+Polygon.routed_wave_inverse
+Polygon.routed_wave_high
+Polygon.CornerRate.Angle.sommerfeld
+Polygon.Transfer.NormalForm.Sectors.Setup.wave_formula
+Polygon.Transfer.NormalForm.Sectors.Setup.block_formula
+Polygon.Transfer.NormalForm.Sectors.Setup.route_limit
+Polygon.Transfer.NormalForm.Sectors.BesselWindows.regions
+Polygon.Transfer.NormalForm.Sectors.BesselWindows.approximation
+Polygon.Transfer.Shear.Axis.Strips.Tiling.physical
+Polygon.Transfer.Shear.Axis.Strips.Room.neighbor_speed
+Polygon.Transfer.Shear.Order.LocalTrace.band_first
+Polygon.Transfer.Shear.start_ray
+Polygon.Transfer.Shear.Across.forward
+Polygon.Transfer.Shear.CutTable.generate
+Polygon.Transfer.Shear.Label.exists_launch
+Polygon.Transfer.Shear.Label.actual
+Polygon.Transfer.Shear.Label.Starts.iff_word
+Polygon.Transfer.Shear.Label.Starts.equal_trim
+Polygon.CornerRate.Angle.Sommerfeld.angular_laplace
+Polygon.CornerRate.Angle.Sommerfeld.diffraction_front
+Polygon.CornerRate.Angle.Sommerfeld.diffraction_sum
+Polygon.CornerRate.Angle.Geometric.geometric_limit
+Polygon.CornerRate.Angle.Geometric.approximate
+Polygon.Transfer.Shear.Axis.Strips.RegularTiles.Has.joins
+Polygon.Transfer.Shear.Axis.Strips.RegularTiles.Has.wall_test
+Polygon.Transfer.Shear.Axis.Strips.RegularTiles.Has.aligned
+Polygon.Transfer.Shear.Axis.Strips.RegularTiles.Has.adjacent
+Polygon.Transfer.Shear.length_pair
+Polygon.Transfer.Shear.same_derivative
+Polygon.Transfer.Shear.Label.Replacement.first
+Polygon.Transfer.Shear.Core.Tile.marks
+Polygon.Transfer.Shear.Core.wall_rate
+Polygon.Transfer.Shear.Core.path_rate
+Polygon.Transfer.Shear.Core.rates_iff
+Polygon.Transfer.Shear.Label.Marked.first
+Polygon.Transfer.Shear.Core.Layout.genuine_routes
+Polygon.Transfer.Shear.Core.Layout.shot_twists
+Polygon.Transfer.Shear.Core.ShotData.catalogs
+Polygon.trajectory_wave_high
+Polygon.trajectory_wave_inverse
+Polygon.Transfer.Shear.Billiard.Bounces.finish
+Polygon.Transfer.Shear.Axis.Strips.opposite_clear
+Polygon.Transfer.Shear.Axis.Strips.folds
+Polygon.Transfer.Shear.Axis.Strips.Scan.itinerary
+Polygon.Transfer.Shear.Axis.Strips.Scan.launch_split
+Polygon.CornerRate.Sector.retarded_pair_heat
+Polygon.CornerRate.Sector.retarded_bound
+Polygon.CornerRate.Angle.Sommerfeld.testing_unique_complex
+Polygon.Hexagon.Packet.Spectral.Region.anti_heat_identity
+Polygon.CornerRate.Angle.Sommerfeld.diffractiveWave_heat
+Polygon.CornerRate.Angle.Sommerfeld.geometricWave_heat
+Polygon.Transfer.Shear.Axis.physical_leg
+Polygon.Transfer.Shear.Axis.physical_piece
+Polygon.Transfer.Shear.Axis.Strips.Scan.reads
+Polygon.Transfer.Shear.Axis.Strips.Sector.projected
+Polygon.Transfer.Shear.Axis.Strips.Sector.launch_info
+Polygon.Transfer.Shear.Axis.Strips.Sector.first_wall
+Polygon.Transfer.Shear.Axis.Strips.Sector.align
+Polygon.Transfer.Shear.Axis.Strips.Wrap.cross
+Polygon.Transfer.Shear.Axis.Strips.Wrap.traverse
+Polygon.Transfer.Shear.Axis.Strips.Wrap.count
+Polygon.Transfer.Shear.Axis.Strips.Wrap.choose_exit
+Polygon.Transfer.Shear.Axis.Strips.Wrap.advance
+Polygon.Transfer.Shear.Axis.Strips.Wrap.ready
+Polygon.Transfer.Shear.Axis.Strips.Wrap.full
+Polygon.Transfer.Shear.Axis.Strips.Wrap.route
+Polygon.Transfer.Shear.Axis.Strips.Wrap.flow
+Polygon.Transfer.Shear.Axis.Strips.Wrap.direct
+Polygon.Transfer.Shear.Axis.Strips.Wrap.double_fold
+Polygon.Hexagon.Packet.Spectral.Region.retarded_eq
+Polygon.Hexagon.Packet.Spectral.Region.retarded_window
+Polygon.Hexagon.Packet.Spectral.Region.realize_window
+Polygon.Hexagon.Packet.Spectral.Region.physical_wave
+Polygon.Hexagon.Packet.Spectral.Charts.physical_reduction
+Polygon.Hexagon.Packet.Spectral.Window.term_decay
+Polygon.Hexagon.Packet.Spectral.Window.coeff_decay
+Polygon.CornerRate.Sector.Test.weak_formula
+Polygon.Transfer.NormalForm.Sectors.Setup.pulse_split
+Polygon.Transfer.NormalForm.Sectors.PulseWindows.regions
+Polygon.Transfer.NormalForm.Sectors.PulseWindows.approximation
+Polygon.Transfer.NormalForm.Sectors.PulseWindows.word
+Polygon.Transfer.Shear.cutTable
+Polygon.Transfer.Shear.Label.unique_launch
+Polygon.Transfer.Shear.Label.physical_launch
+Polygon.Transfer.Shear.Axis.Strips.Sector.positive_cut
+Polygon.Transfer.Shear.Axis.Strips.Sector.choose
+Polygon.Transfer.Shear.Axis.Strips.Wrap.track_period
+Polygon.Transfer.Shear.Axis.Strips.Wrap.return_word
+Polygon.Transfer.Shear.Core.Arms.blocks_period
+Polygon.Transfer.Shear.Core.Arms.row_period
+Polygon.Transfer.Shear.Core.Arms.row_test
+Polygon.Transfer.Shear.Core.Arms.side_test
+Polygon.Transfer.Shear.Core.Arms.large_test
+Polygon.Transfer.Shear.Core.Arms.small_test
+Polygon.Transfer.NormalForm.Sectors.PulseWindows.bessel
+Polygon.Transfer.Shear.Core.Layout.PulseTest.shot
+Polygon.Transfer.Shear.Core.PulseData.shots
+Polygon.Hexagon.Packet.Spectral.Window.spatial_sum
+Polygon.Hexagon.Packet.Spectral.Window.replacement
+Polygon.Hexagon.Packet.Spectral.Charts.spatial_reduction
+Polygon.Transfer.NormalForm.Cone.Slab.compare
+Polygon.Transfer.NormalForm.Cone.Slab.direct_rapid
+Polygon.Transfer.NormalForm.Cone.stable_gap
+Polygon.CornerRate.Sector.Test.action_primary
+Polygon.pulse_wave_inverse
+Polygon.pulse_wave_high
+Polygon.Transfer.Shear.Billiard.Intercepts.trajectory
+Polygon.Transfer.Shear.Core.Arms.Track.row
+Polygon.Transfer.Shear.Core.Arms.Track.large
+Polygon.Transfer.Shear.Core.Arms.Track.small
+Polygon.Transfer.Shear.Core.Arms.Track.side_long
+Polygon.Transfer.Shear.Core.Arms.Track.side_seam
+Polygon.Transfer.Shear.Core.Arms.Track.chord_frames
+Polygon.Transfer.Shear.Core.Arms.Track.side_frames
+Polygon.Transfer.Shear.Core.Arms.side_begin
+Polygon.Transfer.Shear.Core.Arms.chord_begin
+Polygon.Transfer.Shear.Core.Arms.side_end
+Polygon.Transfer.Shear.Core.Arms.chord_end
+Polygon.Transfer.Shear.Core.Arms.side_track
+Polygon.Transfer.Shear.Core.Arms.chord_track
+Polygon.Transfer.Shear.Core.Arms.side_launch
+Polygon.Transfer.Shear.Core.Arms.chord_launch
+Polygon.Transfer.Shear.Core.Arms.side_fits
+Polygon.Transfer.Shear.Core.Arms.chord_fits
+Polygon.Transfer.Shear.Core.Arms.chord_walk
+Polygon.Transfer.Shear.Core.Arms.side_walk
+Polygon.Transfer.Shear.Core.Arms.side_slope
+Polygon.Transfer.Shear.Core.Arms.chord_slope
+Polygon.Transfer.Shear.Core.Arms.gain_five
+Polygon.Transfer.Shear.Core.Arms.height_split
+Polygon.Transfer.Shear.Core.Arms.margins
+Polygon.Transfer.Shear.Core.Arms.large_gates
+Polygon.Transfer.Shear.Core.Arms.small_gates
+Polygon.Transfer.Shear.Core.Arms.side_gate
+Polygon.Hexagon.Packet.Spectral.Charts.path_reduction
+Polygon.Hexagon.Packet.Spectral.Charts.word_reduction
+Polygon.Hexagon.Packet.Spectral.Window.trace_cyclic
+Polygon.Transfer.NormalForm.Cone.Slab.compare_product
+Polygon.Transfer.NormalForm.Cone.Slab.compare_sites
+Polygon.arm_wave_inverse
+Polygon.arm_wave_high
+Polygon.Transfer.Shear.Core.Arms.side_realized
+Polygon.Transfer.Shear.Core.Arms.chord_realized
+Polygon.Transfer.Shear.Core.Arms.physicalWords_spec
+Polygon.Transfer.Shear.Core.Arms.twists
+Polygon.Transfer.Shear.Core.Arms.PulseData.catalogs
+Polygon.Transfer.Shear.Core.Arms.first
+Polygon.Transfer.Shear.Core.Arms.labels_trajectory
+Polygon.Transfer.Shear.Core.Arms.routes
+Polygon.Transfer.Shear.Core.Arms.Varies.period
+Polygon.Transfer.Shear.Core.Arms.copies_develop
+Polygon.Transfer.Shear.Core.Arms.side_period
+Polygon.Transfer.Shear.Core.Arms.chord_period
+Polygon.Transfer.Shear.Core.Arms.long_iso
+Polygon.Transfer.Shear.Core.Arms.short_iso
+Polygon.Transfer.Shear.Core.Arms.side_turns
+Polygon.Transfer.Shear.Core.Arms.large_turns
+Polygon.Transfer.Shear.Core.Arms.small_turns
+Polygon.Hexagon.Packet.Spectral.Region.weak_band
+Polygon.Hexagon.Packet.Spectral.Window.smooth_decay
+Polygon.Transfer.NormalForm.Cone.Slab.arc
+Polygon.Transfer.NormalForm.Cone.Plan.Matched.windows
+Polygon.Transfer.NormalForm.Cone.Plan.Matched.arc
+Polygon.spatial_wave_high
+Polygon.spatial_wave_inverse
+Polygon.Transfer.Shear.Order.Approximate.band_first
+Polygon.Transfer.Shear.Core.Arms.CircuitData.catalogs
+Polygon.Transfer.Shear.Core.Arms.SpatialData.catalogs
+Polygon.Transfer.Shear.Core.Arms.no_gliding
+Polygon.Transfer.Shear.Core.Arms.isolated_window
+Polygon.Transfer.Shear.Billiard.free_gap
+Polygon.Transfer.Shear.Billiard.piece_gap
+Polygon.Transfer.Shear.Billiard.NearTable.count
+Polygon.Transfer.Shear.Billiard.NearTable.minimum
+Polygon.Transfer.Shear.Billiard.Sweep.terminal_chart
+Polygon.Transfer.Shear.Core.Routes.inward
+Polygon.Transfer.Shear.entry_back
+Polygon.Transfer.NormalForm.Sectors.fine_layouts
+Polygon.Transfer.NormalForm.Sectors.compact_walks
+Polygon.Transfer.NormalForm.Sectors.equal_intervals
+Polygon.Transfer.NormalForm.Sectors.slab_rapid
+Polygon.Transfer.NormalForm.Sectors.Layout.Valid.window
+Polygon.Transfer.NormalForm.Sectors.Layout.Valid.kernels
+Polygon.Transfer.NormalForm.Sectors.Confined.trace
+Polygon.Transfer.NormalForm.Sectors.Subdivision.refine_cover
+Polygon.Transfer.NormalForm.Sectors.Mesh.rapid_split
+Polygon.Transfer.NormalForm.Sectors.Layout.cost
+Polygon.Transfer.NormalForm.Sectors.Layout.rapid_loop
+Polygon.Transfer.NormalForm.Sectors.Mesh.exact_integral
+Polygon.Transfer.NormalForm.Sectors.Mesh.miss_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.reduced_split
+Polygon.Transfer.NormalForm.Sectors.Mesh.compare
+Polygon.Transfer.NormalForm.Sectors.SpatialTests.approximation
+Polygon.Transfer.NormalForm.Sectors.candidate_cover
+Polygon.Transfer.NormalForm.Sectors.Mesh.exclude
+Polygon.Transfer.NormalForm.Sectors.Subdivision.localize
+Polygon.Transfer.NormalForm.Cone.Slab.uniform_away
+Polygon.Transfer.NormalForm.Cone.Slab.uniform_sheets
+Polygon.Transfer.NormalForm.Cone.Slab.RegularMiss.box
+Polygon.Transfer.NormalForm.Cone.Slab.early_finite
+Polygon.Transfer.NormalForm.Cone.Slab.PhysicalOff.moving
+Polygon.Transfer.NormalForm.Cone.Slab.obtuse_indices
+Polygon.Transfer.NormalForm.Cone.Plan.Matched.principal
+Polygon.Transfer.NormalForm.Cone.Plan.Matched.average_rate
+Polygon.Transfer.NormalForm.Cone.Slab.Rapid.rate
+Polygon.Transfer.NormalForm.Cone.Grazing.lag_rapid
+Polygon.Hexagon.Packet.Spectral.Window.Family.slab_trace
+Polygon.Hexagon.Packet.Spectral.Charts.loop_reduction
+Polygon.Hexagon.Packet.Spectral.Region.waveKernel_rapid
+Polygon.Hexagon.Packet.Spectral.Window.Kernels.trace
+Polygon.Hexagon.Packet.Spectral.Window.loop_integral
+Polygon.Hexagon.Packet.Spectral.Window.frequency_swap
+Polygon.Hexagon.Packet.Spectral.Window.loop_rapid_bound
+Polygon.Hexagon.Packet.Spectral.Window.thread_bound
+Polygon.Transfer.NormalForm.Sectors.obtuse_zero
+Polygon.Transfer.NormalForm.Sectors.screen_away
+Polygon.Transfer.NormalForm.Sectors.flight_iff
+Polygon.Transfer.NormalForm.Sectors.split_tips
+Polygon.Transfer.NormalForm.Sectors.flight_closed
+Polygon.Transfer.NormalForm.Sectors.tip_gap
+Polygon.Transfer.NormalForm.Sectors.clear_flights
+Polygon.Transfer.NormalForm.Sectors.wallWord_mem
+Polygon.Transfer.NormalForm.Sectors.misses_front
+Polygon.Transfer.NormalForm.Sectors.closed_distance
+Polygon.Transfer.NormalForm.Sectors.flight_screen
+Polygon.Transfer.NormalForm.Sectors.not_flights
+Polygon.Transfer.NormalForm.Sectors.Subdivision.localize_flights
+Polygon.Transfer.NormalForm.Sectors.Subdivision.clear_localize
+Polygon.Transfer.NormalForm.Sectors.clear_meshes
+Polygon.Transfer.NormalForm.Sectors.Mesh.integrand_support
+Polygon.Transfer.NormalForm.Sectors.Mesh.grouped_support
+Polygon.Transfer.NormalForm.Sectors.Mesh.clear_support
+Polygon.Transfer.NormalForm.Sectors.corner_cutoff
+Polygon.Transfer.NormalForm.Sectors.CornerCutoff.isolated_partition
+Polygon.Transfer.NormalForm.Sectors.CornerCutoff.expand
+Polygon.Transfer.NormalForm.Sectors.Mesh.localized_isolated
+Polygon.Transfer.NormalForm.Sectors.Subdivision.flight_test
+Polygon.Transfer.NormalForm.Sectors.Subdivision.nonstationary
+Polygon.Transfer.NormalForm.Sectors.Mesh.pi_integral
+Polygon.Transfer.NormalForm.Sectors.Mesh.ordered_integral
+Polygon.Transfer.NormalForm.Sectors.Mesh.joint
+Polygon.Transfer.NormalForm.Sectors.Mesh.localized_joint
+Polygon.Transfer.NormalForm.Sectors.Layout.amplitude_bound
+Polygon.Transfer.NormalForm.Sectors.Layout.density_factor
+Polygon.Transfer.NormalForm.Sectors.Layout.transient_error
+Polygon.Transfer.NormalForm.Sectors.localizedTime_error
+Polygon.Transfer.Shear.Billiard.StationaryArc.developed
+Polygon.Transfer.Shear.Billiard.StationaryArc.distance
+Polygon.Transfer.Shear.Billiard.CriticalLoop.unfold_return
+Polygon.Transfer.Shear.Billiard.stationary_gap
+Polygon.Transfer.NormalForm.Cone.Slab.grazing_away
+Polygon.Transfer.NormalForm.Cone.Slab.grazing_sheets
+Polygon.Transfer.NormalForm.Cone.Slab.apex_sheets
+Polygon.Transfer.NormalForm.Cone.Slab.all_sheets
+Polygon.Transfer.NormalForm.Cone.Slab.planar_residue
+Polygon.Transfer.NormalForm.Cone.Slab.planar_sheet
+Polygon.Hexagon.Packet.Spectral.Temporal.pulse_decay
+Polygon.Hexagon.Packet.Spectral.Temporal.waveKernel_eq
+Polygon.Hexagon.Packet.Spectral.Temporal.envelope_bound
+Polygon.Hexagon.Packet.Spectral.Temporal.off_tube
+Polygon.Hexagon.Packet.Spectral.Temporal.integral_error
+Polygon.heat_exponent_obstruction
+Polygon.HeatSample.ae_secants
+Polygon.HeatSample.ae_basis
+Polygon.HeatSample.local_heat
+Polygon.triangle_heat_three
+Polygon.square_heat_seven
+Polygon.triangle_heat_three_ae
+Polygon.square_heat_seven_ae
+Polygon.rank_heat_generic
+Polygon.LocalHeat.finite
+Polygon.LocalHeat.exponent
+Polygon.HeatSample.physical_cut_limits
+Polygon.HeatSample.physical_sector_cost
+Polygon.HeatSample.four_obstruction
+Polygon.HeatSample.cut_local
+Polygon.HeatSample.convex_of_cost
+Polygon.HeatSample.augment_heat
+Polygon.HeatSample.from_moments
+Polygon.HeatSample.heat_limit
+Polygon.HeatSample.locate
+Polygon.HeatSample.extend_times
+Polygon.HeatSample.short_locate
+Polygon.Transfer.NormalForm.Sectors.exterior_reduction
+Polygon.Transfer.NormalForm.Sectors.Mesh.observed_exterior
+Polygon.Transfer.NormalForm.Sectors.Mesh.exterior_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.gate_isolated
+Polygon.Transfer.NormalForm.Sectors.Mesh.pass_chain
+Polygon.Transfer.NormalForm.Sectors.Mesh.pass_sum
+Polygon.Transfer.NormalForm.Sectors.Mesh.unrestricted_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.selected_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.spaced_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.select_expand
+Polygon.Transfer.NormalForm.Sectors.Mesh.unspaced_zero
+Polygon.Transfer.NormalForm.Sectors.Mesh.far_support
+Polygon.Transfer.NormalForm.Sectors.CornerCutoff.erase
+Polygon.Transfer.NormalForm.Sectors.CornerCutoff.masked_support
+Polygon.Transfer.NormalForm.Sectors.CornerCutoff.expand_weight
+Polygon.Transfer.NormalForm.Sectors.Mesh.localized_duration
+Polygon.Transfer.NormalForm.Sectors.Mesh.localized_resolved
+Polygon.Transfer.NormalForm.Sectors.Mesh.symbol_regular
+Polygon.Transfer.NormalForm.Sectors.Mesh.weighted_grouped
+Polygon.Transfer.NormalForm.Sectors.Mesh.exterior_duration
+Polygon.Transfer.NormalForm.Sectors.Mesh.isolated_duration
+Polygon.Transfer.NormalForm.Sectors.straight_window
+Polygon.Transfer.NormalForm.Sectors.planar_window
+Polygon.Transfer.NormalForm.Sectors.route_data
+Polygon.Transfer.NormalForm.Sectors.single_window
+Polygon.Transfer.Shear.Billiard.Contacts.pass
+Polygon.Transfer.Shear.Billiard.Contacts.physical
+Polygon.Transfer.Shear.Billiard.Contacts.reduce
+Polygon.Transfer.Shear.Billiard.ContactArc.physical
+Polygon.Transfer.Shear.Billiard.ContactArc.develop
+Polygon.Transfer.NormalForm.Cone.Slab.planar_sheets
+Polygon.Transfer.NormalForm.Cone.Slab.planeAmplitude_smooth
+Polygon.Transfer.NormalForm.Cone.Slab.distance_derivatives
+Polygon.Transfer.NormalForm.Cone.Slab.Panel.radial_derivatives
+Polygon.Hexagon.Packet.Spectral.Window.layers_chain
+Polygon.Hexagon.Packet.Spectral.Window.layers_trace
+Polygon.Hexagon.Packet.Spectral.Window.layers_sum
+Polygon.Transfer.NormalForm.Sectors.two_times
+Polygon.Transfer.NormalForm.Sectors.double_meshes
+Polygon.Transfer.NormalForm.Sectors.Mesh.schedule_exists
+Polygon.Transfer.NormalForm.Sectors.Mesh.schedule_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.merged_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.merge_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.encoded_chain
+Polygon.Transfer.NormalForm.Sectors.Mesh.arrival_arc
+Polygon.Transfer.NormalForm.Sectors.cuts_valid
+Polygon.Transfer.NormalForm.Sectors.signed_rate
+Polygon.Transfer.Shear.ArmRecord.observations
+Polygon.Transfer.Shear.Billiard.ContactArc.record
+Polygon.Transfer.Shear.IsolatedWindow.exact_table
+Polygon.Transfer.Shear.IsolatedWindow.wave_record
+Polygon.Transfer.Shear.IsolatedWindow.count
+Polygon.Transfer.Shear.IsolatedWindow.arms
+Polygon.Transfer.NormalForm.Cone.Slab.plane_symbol
+Polygon.Transfer.NormalForm.Cone.Slab.semi_symbol
+Polygon.Transfer.NormalForm.Cone.Slab.distance_symbol
+Polygon.Transfer.NormalForm.Cone.Slab.semi_smooth
+Polygon.Transfer.NormalForm.Cone.Slab.semi_phase
+Polygon.Hexagon.Packet.Spectral.Window.rotate_end
+Polygon.Hexagon.Packet.Spectral.Window.initial_rotate
+Polygon.Hexagon.Packet.Spectral.Window.width_bounds
+Polygon.Hexagon.Packet.Spectral.Window.packed
+Polygon.Hexagon.Packet.Spectral.Window.cyclic_schedule
+Polygon.Hexagon.Packet.Spectral.Window.TraceError.trans
+Polygon.Hexagon.Packet.Spectral.Window.TraceError.right
+Polygon.Hexagon.Packet.Spectral.Window.TraceError.left
+Polygon.Hexagon.Packet.Spectral.Window.TraceError.scalar
+Polygon.Hexagon.Packet.Spectral.Window.propagate_error
+Polygon.Hexagon.Packet.Spectral.Window.slot_error
+Polygon.Hexagon.Packet.Spectral.Window.schedule_error
+Polygon.Hexagon.Packet.Spectral.Window.Merge.trace_absolute
+Polygon.Hexagon.Packet.Spectral.Window.Merge.combine
+Polygon.Hexagon.Packet.Spectral.Window.smooth_trace_absolute
+Polygon.Transfer.NormalForm.Sectors.Mesh.exterior_regular
+Polygon.Transfer.NormalForm.Sectors.Mesh.exterior_apply
+Polygon.Transfer.NormalForm.Sectors.Mesh.moving_plateau
+Polygon.Transfer.NormalForm.Sectors.failed_flight
+Polygon.Transfer.NormalForm.Sectors.timed_cover
+Polygon.Transfer.NormalForm.Sectors.Mesh.slot_cost
+Polygon.Transfer.NormalForm.Sectors.Mesh.slot_rapid
+Polygon.Transfer.NormalForm.Sectors.Mesh.exclude_slot
+Polygon.Transfer.NormalForm.Sectors.simultaneous_meshes
+Polygon.Transfer.NormalForm.Sectors.Mesh.discarded_slot
+Polygon.Transfer.NormalForm.Sectors.Mesh.pruned_rate
+Polygon.Transfer.NormalForm.Sectors.localized_scalar_trace
+Polygon.Transfer.NormalForm.Sectors.represented_trace
+Polygon.Transfer.NormalForm.Sectors.Reference.alternatives
+Polygon.Transfer.NormalForm.Sectors.Mesh.slot_joint_support
+Polygon.Transfer.NormalForm.Sectors.Mesh.slot_pi
+Polygon.Transfer.NormalForm.Sectors.Mesh.slot_joint
+Polygon.Transfer.NormalForm.Sectors.Mesh.merged_expansion
+Polygon.Transfer.NormalForm.Sectors.two_times_expanded
+Polygon.Transfer.NormalForm.Sectors.slotFrequency_diagonal
+Polygon.Transfer.NormalForm.Sectors.TimedFlights.flight_test
+Polygon.Transfer.NormalForm.Sectors.Mesh.timed_arrival
+Polygon.Transfer.NormalForm.Sectors.SampledCycle.identify
+Polygon.Transfer.NormalForm.Sectors.SampledCycle.uniform_margin
+Polygon.Transfer.NormalForm.Sectors.ordered_clock_gap
+Polygon.Transfer.NormalForm.Sectors.Reflection.translate
+Polygon.Transfer.Shear.Billiard.TimedLoop.unfold_return
+Polygon.Transfer.NormalForm.Cone.Slab.Slice.planar_pass
+Polygon.Hexagon.Packet.Spectral.Window.Schedule.duration_sum
+Polygon.Hexagon.Packet.Spectral.Window.Schedule.length_le
+Polygon.Hexagon.Packet.Spectral.Window.Schedule.tests_sum
+Polygon.Transfer.NormalForm.Sectors.represented_integrals
+Polygon.Transfer.NormalForm.Sectors.Mesh.slot_formula
+Polygon.Transfer.NormalForm.Sectors.Mesh.slot_box_integral
+Polygon.Transfer.NormalForm.Sectors.Mesh.slot_slice
+Polygon.Transfer.NormalForm.Sectors.Mesh.outer_support
+Polygon.Transfer.NormalForm.Sectors.Mesh.image_slice
+Polygon.Transfer.NormalForm.Sectors.weighted_direction
+Polygon.Transfer.NormalForm.Sectors.HasVariation.positive
+Polygon.Transfer.NormalForm.Sectors.HasVariation.site
+Polygon.Transfer.NormalForm.Sectors.Reference.pair_alternatives
+Polygon.Transfer.NormalForm.Sectors.RapidSite.moving
+Polygon.Transfer.NormalForm.Sectors.sliding_of_good
+Polygon.Transfer.NormalForm.Sectors.HasVariation.uniform
+Polygon.Transfer.NormalForm.Sectors.Sliding.interior
+Polygon.Transfer.NormalForm.Sectors.Sliding.moving
+Polygon.Transfer.NormalForm.Sectors.Sliding.wall_decay
+Polygon.Transfer.NormalForm.Sectors.Reflection.transmit
+Polygon.Transfer.NormalForm.Sectors.Beam.approximation
+Polygon.Transfer.NormalForm.Sectors.compact_reference
+Polygon.Transfer.NormalForm.Sectors.uniform_reference
+Polygon.Transfer.NormalForm.Sectors.resolved_trace
+Polygon.Transfer.NormalForm.Sectors.thin_band
+Polygon.Transfer.NormalForm.Sectors.Reference.timed_images
+Polygon.Transfer.NormalForm.Sectors.Reference.sliding_images
+Polygon.Transfer.NormalForm.Sectors.norm_doublePulse
+Polygon.Transfer.NormalForm.Sectors.Reference.direct_walls
+Polygon.Transfer.NormalForm.Sectors.InteriorWall.signed
+Polygon.Transfer.NormalForm.Cone.Slab.Slice.wall_pass
+Polygon.Transfer.NormalForm.Cone.Slab.Slice.norm_timed
+Polygon.Transfer.NormalForm.Cone.Slab.Slice.compact_pairs
+Polygon.Transfer.NormalForm.Cone.Slab.Slice.Good.moving
+Polygon.Transfer.NormalForm.Sectors.Mesh.image_pair_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.signed_inner
+Polygon.Transfer.NormalForm.Sectors.Mesh.signed_image_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.slot_reflections
+Polygon.Transfer.NormalForm.Sectors.Beam.product_approximation
+Polygon.Transfer.NormalForm.Sectors.Beam.prepare
+Polygon.Transfer.NormalForm.Sectors.Mesh.DirectSlot.rapid
+Polygon.Transfer.NormalForm.Sectors.Reference.control
+Polygon.Transfer.NormalForm.Sectors.direct_accuracy
+Polygon.Transfer.NormalForm.Sectors.Mesh.slot_dichotomy
+Polygon.Transfer.NormalForm.Sectors.separated_trace
+Polygon.Transfer.NormalForm.Sectors.Mesh.tip_error
+Polygon.Transfer.NormalForm.Sectors.corner_trace
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.located_near
+Polygon.Transfer.NormalForm.Sectors.CutOrder.partition
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.arc
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.duration
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.count
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.identify
+Polygon.Transfer.NormalForm.Sectors.Mesh.mixed_image_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.slot_mixed
+Polygon.Transfer.NormalForm.Sectors.Mesh.mixed_direct_filter
+Polygon.Transfer.NormalForm.Sectors.Beam.prepare_mixed
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.sparse_elapsed
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.radial_domains
+Polygon.Transfer.NormalForm.Sectors.Mesh.MeetsTip.plans
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Located.radial_pos
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Located.changes
+Polygon.Transfer.NormalForm.Sectors.Reference.mixed_control
+Polygon.Transfer.NormalForm.Sectors.mixed_accuracy
+Polygon.Transfer.NormalForm.Sectors.Mesh.mixed_sum_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.place_tips
+Polygon.Transfer.NormalForm.Sectors.Mesh.Placed.estimate
+Polygon.Transfer.NormalForm.Sectors.mixed_localization
+Polygon.Transfer.NormalForm.Sectors.Mesh.Placed.radial
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.classify
+Polygon.Transfer.NormalForm.Sectors.assigned_trace
+Polygon.Transfer.NormalForm.Sectors.Radial.average_swap
+Polygon.Transfer.NormalForm.Sectors.Radial.smooth_average
+Polygon.Transfer.NormalForm.Cone.Slab.sector_scale
+Polygon.Transfer.NormalForm.Cone.Slab.sector_exact
+Polygon.CornerRate.Sector.Radial.action_diffractive
+Polygon.Transfer.NormalForm.Sectors.Mesh.mixed_tick_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.mixed_twins_rate
+Polygon.Transfer.NormalForm.Sectors.RadialPatch.tick_bound
+Polygon.Transfer.NormalForm.Sectors.radial_local
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.adjacent_elapsed
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.excess
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.strict_count
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Matches.open_visit
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Matches.physical
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.resolve_plan
+Polygon.Transfer.NormalForm.Sectors.strict_trace
+Polygon.Transfer.NormalForm.Sectors.Radial.ray_pass
+Polygon.Transfer.NormalForm.Sectors.Radial.ray_decay
+Polygon.Transfer.NormalForm.Sectors.Radial.cone_flat
+Polygon.Transfer.NormalForm.Sectors.Radial.cone_cone
+Polygon.Transfer.NormalForm.Sectors.Radial.mixed_bounds
+Polygon.Transfer.NormalForm.Sectors.Radial.twin_bounds
+Polygon.Transfer.NormalForm.Sectors.Radial.flat_test
+Polygon.Transfer.NormalForm.Sectors.Radial.double_test
+Polygon.Transfer.NormalForm.Sectors.Radial.flat_response
+Polygon.Transfer.NormalForm.Sectors.Radial.double_response
+Polygon.Transfer.NormalForm.Sectors.Beam.near_pulse
+Polygon.Transfer.NormalForm.Sectors.Beam.actual_left
+Polygon.Transfer.NormalForm.Sectors.Beam.actual_right
+Polygon.CornerRate.Sector.Radial.angles_mass
+Polygon.CornerRate.Sector.Radial.paired_response
+Polygon.CornerRate.Sector.Radial.localized
+Polygon.CornerRate.Sector.Radial.tested_pass
+Polygon.CornerRate.Sector.Radial.radial_flat
+Polygon.CornerRate.Sector.Radial.radial_double
+Polygon.Transfer.NormalForm.Sectors.common_control
+Polygon.Transfer.NormalForm.Sectors.discard_before
+Polygon.Transfer.NormalForm.Sectors.discard_after
+Polygon.Transfer.NormalForm.Sectors.discard_twins
+Polygon.Transfer.NormalForm.Sectors.Mesh.twins_rapid
+Polygon.Transfer.NormalForm.Sectors.radial_control
+Polygon.Transfer.NormalForm.Sectors.radial_accuracy
+Polygon.Transfer.NormalForm.Sectors.Mesh.Placed.stationary_sum
+Polygon.Transfer.NormalForm.Sectors.Mesh.Placed.stationary_estimate
+Polygon.Transfer.NormalForm.Sectors.ResolvedTerms.stationary
+Polygon.Transfer.NormalForm.Sectors.stationary_trace
+Polygon.Transfer.NormalForm.Sectors.Mesh.Placed.shielded
+Polygon.Transfer.NormalForm.Sectors.shielded_trace
+Polygon.Transfer.NormalForm.Sectors.Mesh.retained_options
+Polygon.Transfer.NormalForm.Sectors.Mesh.stationary_options
+Polygon.Transfer.NormalForm.Sectors.Mesh.active_excess
+Polygon.Transfer.NormalForm.Sectors.Mesh.active_leading
+Polygon.Transfer.NormalForm.Sectors.Mesh.Placed.selected
+Polygon.Transfer.NormalForm.Sectors.Mesh.Placed.selected_estimate
+Polygon.Transfer.NormalForm.Sectors.selected_trace
+Polygon.Transfer.NormalForm.Sectors.Mesh.excess_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.leading_estimate
+Polygon.Transfer.NormalForm.Sectors.Mesh.MidpointComparison.rate
+Polygon.Transfer.NormalForm.Sectors.StationaryEstimates.approximation
+Polygon.Transfer.NormalForm.Cone.Legal.density_control
+Polygon.Transfer.NormalForm.Cone.Slab.StrictBand.lagged
+Polygon.Transfer.Shear.Core.Arms.StationaryData.catalogs
+Polygon.stationary_wave_high
+Polygon.stationary_wave_inverse
+Polygon.Transfer.NormalForm.Sectors.Mesh.chain_ofFn
+Polygon.Transfer.NormalForm.Sectors.Mesh.slotIntegral_eq
+Polygon.Transfer.NormalForm.Sectors.Angular.two_factors
+Polygon.Transfer.NormalForm.Sectors.Angular.clipped
+Polygon.Transfer.NormalForm.Sectors.Angular.trace_rotate
+Polygon.Transfer.NormalForm.Sectors.Angular.head_pair
+Polygon.Transfer.NormalForm.Sectors.Angular.pair
+Polygon.Transfer.NormalForm.Sectors.Angular.replacement
+Polygon.Transfer.NormalForm.Sectors.Angular.telescope
+Polygon.Transfer.NormalForm.Sectors.Angular.truncation
+Polygon.Transfer.NormalForm.Sectors.Angular.product_estimate
+Polygon.Transfer.NormalForm.Sectors.Angular.Truncation.bound
+Polygon.Transfer.NormalForm.Sectors.Angular.integral_rotate
+Polygon.Transfer.NormalForm.Sectors.Angular.closed_product
+Polygon.Transfer.NormalForm.Sectors.Angular.IntegralOp.restrict
+Polygon.Transfer.NormalForm.Sectors.Angular.Adjacent.input
+Polygon.Transfer.NormalForm.Sectors.Angular.Adjacent.output
+Polygon.Transfer.NormalForm.Sectors.Angular.marked
+Polygon.Transfer.NormalForm.Sectors.Mesh.slot_absorb
+Polygon.Transfer.NormalForm.Sectors.Mesh.restricted_trace
+Polygon.Transfer.NormalForm.Sectors.Mesh.SlotTruncation.rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.NeighborTest.truncate
+Polygon.Transfer.NormalForm.Sectors.Mesh.truncate_single
+Polygon.Transfer.NormalForm.Sectors.Mesh.AngularSeparation.truncate
+Polygon.Transfer.NormalForm.Sectors.CutOrder.rotate_blocks
+Polygon.Transfer.NormalForm.Sectors.Mesh.follow_uniform
+Polygon.Transfer.NormalForm.Sectors.Mesh.follow_moving
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.schur_many
+Polygon.Transfer.NormalForm.Sectors.Mesh.schur_word_many
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.schur
+Polygon.Transfer.NormalForm.Sectors.Mesh.schur_word
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.density_decay
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.radii
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.cauchy
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.time_decay
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.off_time
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.localized
+Polygon.Transfer.NormalForm.Cone.Slab.testedFront_gain
+Polygon.Transfer.NormalForm.Cone.Slab.diffractive_bound
+Polygon.Transfer.Shear.Billiard.Angular.Packet.avoids
+Polygon.Transfer.Shear.Billiard.Angular.Packet.terminal
+Polygon.Transfer.Shear.Billiard.Angular.Outside.separated
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.local_inner
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.resolution
+Polygon.Transfer.NormalForm.Sectors.Coherent.pointwise
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.integral_coeff
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.pairing
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.resolve_packets
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.pair_bound
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.norm_product
+Polygon.Transfer.NormalForm.Sectors.Coherent.small_profile
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.scaled_bound
+Polygon.Transfer.NormalForm.Sectors.Coherent.Overlap.product
+Polygon.Transfer.NormalForm.Sectors.Coherent.Unmatched.adjacent
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.dilate_support
+Polygon.Transfer.NormalForm.Sectors.Coherent.clearance
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.norm_packet
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.localization
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.initial_or_terminal
+Polygon.Transfer.NormalForm.Sectors.Coherent.overlap_of_box
+Polygon.Transfer.NormalForm.Sectors.Coherent.enclosed
+Polygon.Transfer.NormalForm.Sectors.Coherent.far_packet
+Polygon.Transfer.NormalForm.Sectors.Coherent.far_reject
+Polygon.Transfer.NormalForm.Sectors.Coherent.far_left
+Polygon.Transfer.NormalForm.Sectors.Coherent.far_right
+Polygon.Transfer.NormalForm.Sectors.Coherent.Rapid.overlap
+Polygon.Transfer.NormalForm.Sectors.Mesh.RapidSides.packets
+Polygon.Transfer.NormalForm.Sectors.Mesh.RapidTest.smooth
+Polygon.Transfer.NormalForm.Sectors.Mesh.BearingTest.separation
+Polygon.Transfer.NormalForm.Sectors.Mesh.masked_gaps
+Polygon.Transfer.NormalForm.Sectors.Mesh.SmoothBearingTest.separation
+Polygon.Transfer.NormalForm.Sectors.Mesh.SmoothBearingTest.truncate
+Polygon.Transfer.NormalForm.Sectors.Mesh.packet_cap
+Polygon.Transfer.NormalForm.Sectors.Mesh.restricted_front
+Polygon.Transfer.NormalForm.Sectors.CutOrder.PacketSides.adjacent
+Polygon.Transfer.NormalForm.Sectors.CutOrder.outside_first
+Polygon.Transfer.NormalForm.Sectors.CutOrder.outside_last
+Polygon.Transfer.NormalForm.Sectors.CutOrder.slide_follow
+Polygon.Transfer.NormalForm.Sectors.Layout.Smooth.reject_adjoint
+Polygon.Transfer.NormalForm.Sectors.Layout.Smooth.gate_jets
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.screen_jets
+Polygon.Transfer.NormalForm.Sectors.Mesh.marked_collars
+Polygon.Transfer.NormalForm.Sectors.CutOrder.passage_time
+Polygon.Transfer.NormalForm.Sectors.wall_symbol
+Polygon.Transfer.NormalForm.Sectors.tip_replacement
+Polygon.Transfer.NormalForm.Sectors.supportBox_legal
+Polygon.Transfer.NormalForm.Sectors.supportBox_polar
+Polygon.Transfer.NormalForm.Cone.Slab.bare_symbol
+Polygon.Transfer.NormalForm.Cone.Slab.bare_estimate
+Polygon.Transfer.Shear.Billiard.NearTable.safe_sweep
+Polygon.Transfer.Shear.Billiard.Angular.Alternative.phases
+Polygon.Transfer.Shear.Billiard.Angular.Transmits.terminal_phase
+Polygon.Transfer.Shear.Billiard.Angular.angleScreen_spec
+Polygon.Transfer.Shear.Billiard.Angular.Screen.jets
+Polygon.Transfer.Shear.Billiard.Angular.Screen.packet_jets
+Polygon.Transfer.Shear.Billiard.Angular.Screen.lifted
+Polygon.Transfer.Shear.Billiard.Angular.Packet.lifted_passage
+Polygon.Transfer.Shear.Billiard.Angular.Packet.lifted_terminal
+Polygon.Transfer.Shear.Billiard.Angular.Packet.transport
+Polygon.Transfer.Shear.Billiard.Angular.Packet.lift
+Polygon.Transfer.NormalForm.Sectors.Coherent.Envelope.decay
+Polygon.Transfer.NormalForm.Sectors.Coherent.Envelope.gain
+Polygon.Transfer.NormalForm.Sectors.Coherent.direction_cost
+Polygon.Transfer.NormalForm.Sectors.Coherent.center_cost
+Polygon.Transfer.NormalForm.Sectors.Coherent.radial_regular
+Polygon.Transfer.NormalForm.Sectors.Coherent.radial_split
+Polygon.Transfer.NormalForm.Sectors.Coherent.split_frequency
+Polygon.Transfer.NormalForm.Sectors.Coherent.radial_fourier
+Polygon.Transfer.NormalForm.Sectors.Coherent.reserve_small
+Polygon.Transfer.NormalForm.Sectors.Coherent.shifted_large
+Polygon.Transfer.NormalForm.Sectors.Coherent.radial_gain
+Polygon.Transfer.NormalForm.Sectors.Coherent.modulation_jets
+Polygon.Transfer.NormalForm.Sectors.Coherent.BallJets.envelope
+Polygon.Transfer.NormalForm.Sectors.Coherent.BallJets.multiply
+Polygon.Transfer.NormalForm.Sectors.Coherent.BallJets.zoom_mul
+Polygon.Transfer.NormalForm.Sectors.Coherent.curved_uniform
+Polygon.Transfer.NormalForm.Sectors.Coherent.radial_rapid
+Polygon.Transfer.NormalForm.Sectors.Coherent.gradient_center
+Polygon.Transfer.NormalForm.Sectors.Coherent.band_rapid
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.rejected_support
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.tested_rapid
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.reverse_reject
+Polygon.Transfer.NormalForm.Sectors.Coherent.SymbolAt.conjugate
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.band_cases
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.interiorEnvelope_supported
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.radial_interior
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.envelope_support
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.radial_pair
+Polygon.Transfer.NormalForm.Sectors.Coherent.Profile.radial_packet
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.clearance
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.ball_jets
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.active_disk
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.initial_bound
+Polygon.Transfer.NormalForm.Sectors.Mesh.InitialBound.direct
+Polygon.Transfer.NormalForm.Sectors.Mesh.InitialBound.adjoint
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.spatial_expansion
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.spatial_tip
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.integrated_tip
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.arc_tip
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.leading_jets
+Polygon.Transfer.NormalForm.Sectors.Mesh.PinnedRapidTest.separation
+Polygon.Transfer.NormalForm.Sectors.Mesh.PinnedRapidTest.truncate
+Polygon.Transfer.NormalForm.Sectors.Mesh.PinnedRapidSides.adjacent
+Polygon.Transfer.NormalForm.Sectors.Mesh.lifted_gaps
+Polygon.Transfer.NormalForm.Sectors.Wall.full_eq
+Polygon.Transfer.NormalForm.Sectors.Wall.amp_smooth
+Polygon.Transfer.NormalForm.Sectors.Wall.odd_left
+Polygon.Transfer.NormalForm.Sectors.Wall.odd_right
+Polygon.Transfer.NormalForm.Sectors.Wall.cover
+Polygon.Transfer.NormalForm.Sectors.supportBox_symbol
+Polygon.Transfer.Shear.Billiard.Angular.Outside.interior_ball
+Polygon.Transfer.Shear.Billiard.Angular.Screen.band_cases
+Polygon.Hexagon.Packet.Spectral.Window.Acts.adjoint_kernel
+Polygon.Transfer.NormalForm.Sectors.Coherent.rapid_input
+Polygon.Transfer.NormalForm.Sectors.Coherent.rapid_output
+Polygon.Transfer.NormalForm.Sectors.Coherent.rejected_empty
+Polygon.Transfer.NormalForm.Sectors.Coherent.absorb_annulus
+Polygon.Transfer.NormalForm.Sectors.Coherent.radial_average
+Polygon.Transfer.NormalForm.Sectors.Coherent.packet_shift
+Polygon.Transfer.NormalForm.Sectors.Coherent.diskPiece_sum
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.drift_smooth
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.drift_bound
+Polygon.Transfer.NormalForm.Sectors.Mesh.pinned_bounds
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.input_scalar
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.output_scalar
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.input_estimate
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.output_estimate
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.single_symbol
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.leading_zero
+Polygon.Transfer.NormalForm.Sectors.Mesh.inBandPass
+Polygon.Transfer.NormalForm.Sectors.Mesh.cost_power
+Polygon.Transfer.NormalForm.Sectors.Mesh.initial_pairs
+Polygon.Transfer.NormalForm.Sectors.Mesh.pair_reduction
+Polygon.Transfer.NormalForm.Sectors.Mesh.PropagationTest.pinned
+Polygon.Transfer.NormalForm.Sectors.Mesh.excess_of_propagation
+Polygon.Transfer.NormalForm.Sectors.supportBox_amplitude
+Polygon.Transfer.NormalForm.Sectors.radial_sections
+Polygon.Transfer.NormalForm.Sectors.Fine.even_family
+Polygon.Transfer.NormalForm.Sectors.EvenFamily.wall_disks
+Polygon.Transfer.NormalForm.Sectors.EvenFamily.gate_bound
+Polygon.Transfer.NormalForm.Sectors.EvenFamily.valid
+Polygon.Transfer.Shear.Billiard.Angular.terminal_test
+Polygon.Transfer.NormalForm.Cone.Slab.strict_amplitude
+Polygon.Transfer.NormalForm.Cone.Slab.StrictBand.thicken_to
+Polygon.Hexagon.Packet.Spectral.Window.Acts.interior_input
+Polygon.Hexagon.Packet.Spectral.Window.Acts.interior_adjoint
+Polygon.Hexagon.Packet.Spectral.Window.Acts.pinned_left
+Polygon.Hexagon.Packet.Spectral.Window.Acts.pinned_right
+Polygon.Hexagon.Packet.Spectral.Window.Acts.pinned_bound_left
+Polygon.Hexagon.Packet.Spectral.Window.Acts.pinned_bound_right
+Polygon.Hexagon.Packet.Spectral.Window.chi_integral
+Polygon.Hexagon.Packet.Spectral.Window.chi_left
+Polygon.Hexagon.Packet.Spectral.Window.chi_right
+Polygon.Hexagon.Packet.Spectral.Evolution.finite_bound
+Polygon.Hexagon.Packet.Spectral.Evolution.test_deriv
+Polygon.Hexagon.Packet.Spectral.Evolution.free_phase
+Polygon.Hexagon.Packet.Spectral.Evolution.Forced.finite
+Polygon.Hexagon.Packet.Spectral.Evolution.Forced.duhamel
+Polygon.Hexagon.Packet.Spectral.Evolution.momentum_away
+Polygon.Hexagon.Packet.Spectral.Evolution.velocity_exact
+Polygon.Hexagon.Packet.Spectral.Evolution.initial_gap
+Polygon.Hexagon.Packet.Spectral.Evolution.velocity_gap
+Polygon.Hexagon.Packet.Spectral.Evolution.localized_duhamel
+Polygon.Hexagon.Packet.Spectral.Evolution.mirror_twice
+Polygon.Hexagon.Packet.Spectral.Evolution.mirror_norm
+Polygon.Hexagon.Packet.Spectral.Evolution.mirror_mode
+Polygon.Hexagon.Packet.Spectral.Evolution.padded_symm
+Polygon.Hexagon.Packet.Spectral.Evolution.padded_reverse
+Polygon.Hexagon.Packet.Spectral.shrinking_cosine
+Polygon.Transfer.Shear.Billiard.Angular.terminal_packet
+Polygon.Transfer.Shear.Billiard.Angular.terminal_state
+Polygon.Transfer.NormalForm.Sectors.Mesh.pass_duhamel
+Polygon.Transfer.NormalForm.Sectors.Mesh.reverse_duhamel
+Polygon.Transfer.NormalForm.Sectors.Mesh.pass_reverse
+Polygon.Transfer.NormalForm.Sectors.Coherent.packet_rapid
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.envelope_packets
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.folded_symbol
+Polygon.Transfer.NormalForm.Sectors.Coherent.PacketJets.symbol_mul
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.fourier_packet
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.localized_wave
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.cutoff_loss
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.travel
+Polygon.Transfer.NormalForm.Sectors.mobile_simultaneous_meshes
+Polygon.Transfer.NormalForm.Sectors.EvenFamily.gates
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.GateMask.packet_eq
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.GateMask.family_jets
+Polygon.low_complete
+Polygon.triangle_exact_range
+Polygon.square_exact_range
+Polygon.low_spectrum_iff
+Polygon.triangle_fixed
+Polygon.square_fixed
+Polygon.low_fixed
+Polygon.rank_complete
+Polygon.rank_fixed_spectrum
+Polygon.rank_observations
+Polygon.rank_heat_range
+Polygon.rank_heat_convex
+Polygon.triangle_heat_ten
+Polygon.square_heat_fourteen
+Polygon.HeatExperiment.finite
+Polygon.GlobalConvexHeat.finite
+Polygon.HeatExperiment.exact_range
+Polygon.HeatExperiment.fixed
+Polygon.HeatExperiment.joint
+Polygon.Stability.fixed_localize
+Polygon.fixed_spectrum
+Polygon.canonical_fixed
+Polygon.planar_fixed
+Polygon.triangle_observations
+Polygon.square_observations
+Polygon.low_observations
+Polygon.truncated_observations
+Polygon.stationary_observations
+Polygon.wave_observations
+Polygon.heat_necessary
+Polygon.pooled_necessary
+Polygon.joint_corner_counterexample
+Polygon.heat_corner_endpoint
+Polygon.finite_corner_endpoint
+Polygon.heat_corner_obstruction
+Polygon.finite_corner_obstruction
+Polygon.heat_corner_counterexample
+Polygon.finite_corner_counterexample
+Polygon.spatial_complete
+Polygon.hexagon_complete
+Polygon.near_hexagon_of_image_comparison
+Polygon.near_hexagon_of_model_comparison
+Polygon.near_hexagon_of_truncation
+Polygon.HeatSample.first_from_pair
+Polygon.HeatSample.index_from_heat
+Polygon.HeatSample.compact_from_pair
+Polygon.HeatSample.pair_selection
+Polygon.HeatSample.locate_fibre
+Polygon.HeatSample.separated_coefficients
+Polygon.HeatSample.rigid_coefficients
+Polygon.HeatSample.ThreeLimit.nodes
+Polygon.HeatSample.ThreeLimit.append
+Polygon.HeatSample.three_limit
+Polygon.HeatSample.ThreeLimit.globalize
+Polygon.HeatSample.ThreeLimit.experiment
+Polygon.HeatSample.full_count
+Polygon.HeatSample.area_perimeter_limit
+Polygon.HeatSample.corner_bounded
+Polygon.HeatSample.corner_upper
+Polygon.HeatSample.Lower.path_upper
+Polygon.HeatSample.Lower.mean_upper
+Polygon.HeatSample.Lower.area_upper
+Polygon.HeatSample.Lower.common_radii
+Polygon.Capacity.Corner.sharp_model
+Polygon.Sharp.Truncate.linear_cuts
+Polygon.Sharp.Truncate.gap_factor
+Polygon.Sharp.Truncate.expose
+Polygon.Sharp.Truncate.cuts_near
+Polygon.Sharp.Truncate.inv_shift
+Polygon.Sharp.Truncate.kyFan
+Polygon.Sharp.Truncate.shift
+Polygon.Sharp.Truncate.capacity_cut
+Polygon.Sharp.Truncate.estimate
+Polygon.Sharp.Truncate.amplitude
+Polygon.Sharp.Truncate.finite_bound
+Polygon.Sharp.Truncate.sector_decay
+Polygon.Sharp.Truncate.corner_spectrum
+Polygon.Sharp.Truncate.mode_sup
+Polygon.Sharp.Truncate.smooth_sup
+Polygon.Sharp.Truncate.uniform_power
+Polygon.Sharp.Truncate.uniform_decay
+Polygon.Sharp.Truncate.heat_bound
+Polygon.Sharp.Truncate.heat_single
+Polygon.Hexagon.Packet.family_trajectory
+Polygon.Hexagon.Packet.physical_order
+Polygon.Hexagon.Packet.legs_forced_unrestricted
+Polygon.Hexagon.Packet.segment_product_ne
+Polygon.Hexagon.Packet.integer_forced
+Polygon.Hexagon.Packet.AnchoredPath.exhaustive
+Polygon.Transfer.NormalForm.WeightedChart.bound
+Polygon.Transfer.NormalForm.Sectors.hex_leading_trace
+Polygon.Transfer.NormalForm.Sectors.hex_truncated_trace
+Polygon.Transfer.NormalForm.Sectors.hex_model_trace
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.hex_three
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.hex_strict
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.hex_realization
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.hex_circuit
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.HexRealization.unique
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.HexRealization.interior
+Polygon.Transfer.NormalForm.Sectors.ThreeVisits.shielded
+Polygon.Transfer.NormalForm.Sectors.ThreeVisits.physical
+Polygon.Transfer.NormalForm.Sectors.ThreeVisits.models
+Polygon.Transfer.NormalForm.Sectors.ThreeVisits.image_sum
+Polygon.Transfer.NormalForm.Sectors.ThreeVisits.excess
+Polygon.Transfer.NormalForm.Sectors.CornerCutoff.signed_mass
+Polygon.Transfer.NormalForm.Sectors.HexModels.tag_spec
+Polygon.Transfer.NormalForm.Sectors.HexModels.Coverage.multiplicity
+Polygon.Transfer.NormalForm.Sectors.HexModels.LocalComparison.truncated
+Polygon.Transfer.NormalForm.Sectors.HexModels.of_densities
+Polygon.Transfer.NormalForm.Sectors.ImageDensity.of_charts
+Polygon.Transfer.NormalForm.Sectors.HexTruncated.expansion
+Polygon.Transfer.NormalForm.Sectors.HexImageComparison.expansion
+Polygon.Transfer.NormalForm.Sectors.HexModelComparison.expansion
+Polygon.Transfer.NormalForm.Sectors.Mesh.trace_truncation
+Polygon.Transfer.NormalForm.Sectors.Mesh.truncated_integral
+Polygon.Transfer.NormalForm.Sectors.Mesh.truncated_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.slotPhase_longitudinal
+Polygon.Transfer.NormalForm.Sectors.Mesh.physical_coordinates
+Polygon.Transfer.NormalForm.Sectors.Mesh.slotPhase_minimum
+Polygon.Transfer.NormalForm.Sectors.Mesh.sheet_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.family_rate
+Polygon.Transfer.NormalForm.Sectors.Mesh.AxisControl.trace
+Polygon.Transfer.NormalForm.Sectors.Mesh.AxisComparison.truncated
+Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.transported_pair
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Located.action_shift
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Located.seam_align
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.developed_strict
+Polygon.Transfer.NormalForm.Sectors.Longitudinal.coordinates_preserving
+Polygon.Transfer.NormalForm.Sectors.Longitudinal.coordinates_Q
+Polygon.Transfer.NormalForm.Sectors.Longitudinal.common_coords
+Polygon.Transfer.NormalForm.Sectors.Longitudinal.stationary_jet
+Polygon.Transfer.NormalForm.Sectors.Longitudinal.scaled_rate
+Polygon.Transfer.NormalForm.Sectors.Chain.energy
+Polygon.Transfer.NormalForm.Sectors.Chain.pivot_product
+Polygon.Transfer.NormalForm.Sectors.Chain.jacobian
+Polygon.Transfer.NormalForm.Sectors.Chain.morse_det
+Polygon.Transfer.NormalForm.Sectors.Chain.cancel_density
+Polygon.Transfer.NormalForm.Sectors.Chain.phase_exact
+Polygon.Transfer.NormalForm.Sectors.Chain.morse_analytic
+Polygon.Transfer.NormalForm.Sectors.Chain.Positive.local_stationary
+Polygon.Transfer.NormalForm.Sectors.Chain.transverse
+Polygon.Transfer.NormalForm.Sectors.Chain.common_frequency
+Polygon.Transfer.NormalForm.Sectors.AxisEstimates.truncated
+Polygon.Transfer.NormalForm.Sectors.TruncatedEstimates.approximation
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.travel_family
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.state_jet_tail
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.Windowed.CostAt.source_le
+Polygon.Transfer.Shear.Core.Arms.TruncatedData.catalogs
+Polygon.Transfer.Shear.Core.Arms.AxisData.truncated
+Polygon.Transfer.Shear.Spelling.reduced_reduce
+Polygon.Transfer.Shear.Spelling.clean_fixed

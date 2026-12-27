@@ -1,0 +1,43 @@
+import Lean
+import Lean.Replay
+
+/-! Replay all project declarations together into a mathlib-only environment. -/
+open Lean
+
+def main : IO Unit := do
+  initSearchPath (← findSysroot)
+  let project ← importModules #[{module := `Polygon}] {} 0
+  let mut pending : Std.HashMap Name ConstantInfo := {}
+  let mut modules : Nat := 0
+  let mut helpers : Nat := 0
+  for mod in project.header.moduleNames, data in project.header.moduleData do
+    unless (`Polygon).isPrefixOf mod do continue
+    modules := modules + 1
+    for key in data.constNames do
+      let some decl := project.find? key | throw (IO.userError s!"Cannot retrieve {key}")
+      if (decl.isUnsafe || decl.isPartial) && key.toString.endsWith "._unsafe_rec" then
+        -- The compiler adds executable recursion helpers. As in Lean.Replay,
+        -- these are outside the logical environment used to check proofs.
+        helpers := helpers + 1
+        IO.println s!"Generated recursion helper {key}"
+        continue
+      if decl.isUnsafe || decl.isPartial || decl.isAxiom then
+        throw (IO.userError s!"Unexpected declaration {key} (unsafe {decl.isUnsafe}, partial {decl.isPartial}, axiom {decl.isAxiom})")
+      pending := pending.insert key decl
+  let goal := `Polygon.inverse_problem
+  for endpoint in #[goal, `Polygon.low_complete, `Polygon.triangle_exact_range,
+      `Polygon.square_exact_range, `Polygon.joint_corner_counterexample,
+      `Polygon.rank_complete, `Polygon.hexagon_complete, `Polygon.spatial_complete] do
+    unless pending.contains endpoint do throw (IO.userError s!"Missing endpoint {endpoint}")
+  IO.println s!"Replaying {pending.size} logical declarations from {modules} modules, excluding {helpers} generated helpers."
+  let base ← importModules #[{module := `Mathlib}] {} 0
+  for (name, _) in pending do
+    if (base.toKernelEnv.find? name).isSome then throw (IO.userError s!"Already present {name}")
+  let checked ← base.replay pending
+  let kernel := checked.toKernelEnv
+  for (name, original) in pending do
+    let some rebuilt := kernel.find? name | throw (IO.userError s!"Missing after replay {name}")
+    unless rebuilt.type == original.type do throw (IO.userError s!"Changed type after replay {name}")
+  IO.println s!"Kernel replay into mathlib succeeded, including {goal}."
+
+
