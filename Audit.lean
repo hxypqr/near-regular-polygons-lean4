@@ -2765,3 +2765,63 @@ import Polygon
 #print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.no_origin
 #print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.measured_difference
 #print axioms Polygon.Transfer.NormalForm.Sectors.hexagon_registered_trace
+
+-- Local disk comparison and the scope of the new endpoints
+#check Polygon.disk_complete
+#print Polygon.Transfer.NormalForm.Sectors.PhysicalDiskCover
+#print Polygon.Transfer.NormalForm.Sectors.PhysicalDisks
+#print Polygon.Transfer.NormalForm.Sectors.HexDiskCover
+#print Polygon.Transfer.NormalForm.Sectors.Mobile.Matching
+#print Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData
+#print Polygon.Transfer.NormalForm.Sectors.Mobile.Branches
+#print Polygon.Transfer.NormalForm.Sectors.Seam.Assembly
+#print Polygon.Transfer.NormalForm.Sectors.Mobile.OffAxis
+#print Polygon.Transfer.NormalForm.Sectors.Drift.Patch
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.smooth_cycles
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.product_field
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.cyclic_expansion
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData.strict
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.width_exists
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.sumField_rate
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.Branches.trace
+#print axioms Polygon.Transfer.NormalForm.Sectors.Seam.full_disk
+#print axioms Polygon.Transfer.NormalForm.Sectors.Seam.split_mass
+#print axioms Polygon.Transfer.NormalForm.Sectors.Seam.Disk.exact_sum
+#print axioms Polygon.Transfer.NormalForm.Sectors.Seam.Assembly.estimate
+#print axioms Polygon.Transfer.NormalForm.Sectors.FastPatch.one_power
+#print axioms Polygon.Transfer.NormalForm.Sectors.FastPatch.uniform
+#print axioms Polygon.Transfer.NormalForm.Sectors.FastPatch.Patch.rapid
+#print axioms Polygon.Transfer.NormalForm.Sectors.Drift.identity
+#print axioms Polygon.Transfer.NormalForm.Sectors.Drift.step_phase
+#print axioms Polygon.Transfer.NormalForm.Sectors.Drift.Patch.rate
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.OffAxis.rate
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Located.join
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.axis_derivative
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.moving_stationary
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.stationary
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.center_exists
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Spaced.gram_det
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.signed_flux
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.coefficient_at
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.Center.lead_mixed
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.Center.hex_arm
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.Center.selected_arm
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.AxisPartition.labelled
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.AxisPartition.wrap_integral
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.open_masks
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.value_sum_wrapped
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mobile.Matching.compare
+#print axioms Polygon.Transfer.NormalForm.Sectors.PhysicalSamples.closed_clock
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.closed_clock
+#print axioms Polygon.Transfer.NormalForm.Sectors.PhysicalSamples.CoreSymbols.missing
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.CoreSymbols.missing
+#print axioms Polygon.Transfer.NormalForm.Sectors.physical_core_trace
+#print axioms Polygon.Transfer.NormalForm.Sectors.hexagon_core_trace
+#print axioms Polygon.Transfer.NormalForm.Sectors.PhysicalDisks.matching
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexDisks.matching
+#print axioms Polygon.Transfer.NormalForm.Sectors.PhysicalDiskCover.core
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexDiskCover.core
+#print axioms Polygon.core_complete
+#print axioms Polygon.hexagon_core_complete
+#print axioms Polygon.disk_complete
+#print axioms Polygon.hexagon_disk_complete

@@ -37,6 +37,9 @@ def main : IO Unit := do
       `Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets,
       `Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary,
       `Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_screen_packet,
+      `Polygon.disk_complete, `Polygon.hexagon_disk_complete, `Polygon.core_complete,
+      `Polygon.Transfer.NormalForm.Sectors.Mobile.Matching.compare,
+      `Polygon.Transfer.NormalForm.Sectors.Mobile.smooth_cycles,
       `Polygon.mobile_complete, `Polygon.hexagon_mobile_complete, `Polygon.Transfer.CircuitFamily.frozen_error,
       `Polygon.Transfer.NormalForm.Sectors.Mesh.backTest, `Polygon.Transfer.NormalForm.Sectors.hexagon_registered_trace] do
     unless pending.contains endpoint do throw (IO.userError s!"Missing endpoint {endpoint}")

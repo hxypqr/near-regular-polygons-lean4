@@ -22,6 +22,27 @@ def main : IO Unit := do
   let uniform := `Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.ProfileDisk.rapid_family
   let stationary := `Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary
   let plans : Array (Name × List Name) := #[
+    (`Polygon.disk_complete, [
+      `Polygon.Transfer.NormalForm.Sectors.PhysicalSamples.CoreSymbols.missing,
+      `Polygon.Transfer.NormalForm.Sectors.HexSamples.CoreSymbols.missing,
+      `Polygon.Transfer.NormalForm.Sectors.Mobile.Matching.compare,
+      `Polygon.Transfer.NormalForm.Sectors.Mobile.OffAxis.rate,
+      `Polygon.Transfer.NormalForm.Sectors.Drift.identity,
+      `Polygon.Transfer.NormalForm.Sectors.HexSamples.closed_clock,
+      `Polygon.Transfer.NormalForm.Sectors.PhysicalSamples.closed_clock,
+      `Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.stationary,
+      `Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.axis_derivative,
+      `Polygon.Transfer.NormalForm.Sectors.Mobile.cyclic_expansion,
+      `Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData.strict,
+      `Polygon.Transfer.NormalForm.Sectors.Seam.full_disk,
+      `Polygon.Transfer.NormalForm.Sectors.FastPatch.one_power,
+      `Polygon.Transfer.NormalForm.Sectors.CornerPlan.Spaced.gram_det,
+      `Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.signed_flux,
+      `Polygon.Transfer.NormalForm.Sectors.Mobile.AxisPartition.wrap_integral]),
+    (`Polygon.hexagon_disk_complete, [
+      `Polygon.Transfer.NormalForm.Sectors.HexDisks.matching,
+      `Polygon.Transfer.NormalForm.Sectors.Mobile.value_sum_wrapped,
+      `Polygon.Transfer.NormalForm.Sectors.Mobile.product_field]),
     (`Polygon.Transfer.NormalForm.Sectors.hexagon_registered_trace, [`Polygon.Transfer.NormalForm.Sectors.Mobile.amount_sum, `Polygon.Transfer.NormalForm.Sectors.Mobile.observed_trimmed,
       `Polygon.Transfer.NormalForm.Sectors.HexCurve.family_curves, `Polygon.Transfer.NormalForm.Sectors.mobile_double_meshes, `Polygon.Transfer.NormalForm.Sectors.Mesh.backTest]),
     (`Polygon.mobile_complete, [`Polygon.Transfer.NormalForm.Sectors.Mobile.observed_trimmed,
@@ -32,7 +53,7 @@ def main : IO Unit := do
       `Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.screen_family,
       `Polygon.Transfer.NormalForm.Sectors.Mesh.wall_screen_tail,
       `Polygon.Transfer.NormalForm.Sectors.Mesh.lifted_family,
-      `Polygon.Transfer.NormalForm.Sectors.Mesh.open_stationary,
+      `Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.stationary,
       `Polygon.Transfer.NormalForm.Sectors.Mesh.Center.Valid.mass_rate,
       `Polygon.Transfer.NormalForm.Sectors.Mobile.signed_integral,
       `Polygon.Transfer.NormalForm.Sectors.Mobile.amount_sum,

@@ -51,7 +51,7 @@ theorem Smooth.fixed_scale (ha : c.Smooth U a) {h : ℝ} (hh : h ∈ Icc (0:ℝ)
   let z := (√h:ℂ)⁻¹^d * ((↑(2*π*h):ℂ)^(k+1))⁻¹
   refine ⟨‖z‖ * ∫ v, g v,?_⟩
   intro x s hs
-  let φ := Y.slotPhase c.S c.w c.V c.J c.l (h • s • x)
+  let φ := c.join.phaseAt (h • s • x)
   let f := fun v => phase (φ v / h) * a (h,s) v
   have hp : MeasurePreserving c.F := frame_preserving c.V c.A.entering c.located.unit
   have he : ‖∫ v, f v‖ ≤ ∫ v, g v := by

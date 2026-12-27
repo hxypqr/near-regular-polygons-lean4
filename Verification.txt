@@ -16,6 +16,10 @@ Unconditional low-order results and auxiliary estimates within their stated doma
   Polygon.square_exact_range
   Polygon.joint_corner_counterexample (obstruction at every order)
 Conditional high-order reductions
+  Polygon.disk_complete      needs HexDiskCover at six and Arms.DiskData otherwise
+  Polygon.hexagon_disk_complete needs HexDiskCover
+  Polygon.core_complete      needs HexCoreSymbols at six and Arms.CoreData otherwise
+  Polygon.hexagon_core_complete needs HexCoreSymbols
   Polygon.mobile_complete    needs HexCover at six and Arms.MobileData otherwise
   Polygon.hexagon_mobile_complete needs HexCover
   Polygon.block_germs        same wave inputs as Polygon.block_complete
@@ -35,12 +39,12 @@ mathlib 520045ab14e26149ee970e2e617ca04b09bde5d6
 Local build used a path override for the cached checkout of the pinned mathlib.
 The repository uses a portable manifest. Cache and build products are excluded.
 
-Build passed for 3217 project modules including Polygon.
+Build passed for 3287 project modules including Polygon.
 CheckMain.lean passed for the ten directly quantified examples.
-Audit passed for 2314 selected theorem statements.
+Audit passed for 2362 selected theorem statements.
 Axiom dependency union = propext, Classical.choice, Quot.sound
 Kernel replay into a mathlib-only environment passed.
-38763 logical declarations were checked. 65 generated executable
+39765 logical declarations were checked. 69 generated executable
 recursion helpers were omitted by Replay.lean.
 
 Independent Python check of the six hexagon blocks passed.
@@ -831,14 +835,335 @@ Polygon.Transfer.NormalForm.Sectors.hexagon_registered_trace {R : Polygon.Body} 
                                       Polygon.Transfer.NormalForm.Sectors.Mobile.amount B F A.ordered (A.origins Y ht) C
                                         x E w s)
 
+Pointwise disk criterion and all remaining fields
+Polygon.disk_complete {n : ℕ} {R : Polygon.Body} {b : ℝ} [NeZero n] (hn : 3 ≤ n) (hR : Polygon.Regular n R) (hb : 0 < b)
+  (hw : ∀ (e : n = 6), Polygon.Transfer.NormalForm.Sectors.HexDiskCover ⋯ ⋯)
+  (hg : ∀ (h₅ : 5 ≤ n) (h₆ : n ≠ 6), Polygon.Transfer.Shear.Core.Arms.DiskData h₅ h₆ ⋯ hn hR) :
+  Polygon.InverseConclusions n R (4 * n) b
+def Polygon.Transfer.NormalForm.Sectors.PhysicalDiskCover : {n m k : ℕ} →
+  [inst : NeZero n] →
+    [inst_1 : NeZero m] →
+      {R : Polygon.Body} → 3 ≤ n → Polygon.Regular n R → Polygon.Transfer.CircuitFamily n m k → Prop :=
+fun {n m k} [NeZero n] [NeZero m] {R} hn hR B =>
+  ∃ δ,
+    0 < δ ∧
+      ∀ (P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR B.L),
+        P.t + P.t < δ →
+          ∀ᶠ (ℓ : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+            0 < ℓ →
+              (∀ (η : ℝ), 0 < η → Polygon.Transfer.NormalForm.Sectors.PhysicalOptions B P ℓ η) →
+                ∃ η, 0 < η ∧ ∃ G A, Polygon.Transfer.NormalForm.Sectors.PhysicalDisks G A
+def Polygon.Transfer.NormalForm.Sectors.PhysicalDisks : {n m k : ℕ} →
+  [inst : NeZero n] →
+    [inst_1 : NeZero m] →
+      {R : Polygon.Body} →
+        {hn : 3 ≤ n} →
+          {hR : Polygon.Regular n R} →
+            {B : Polygon.Transfer.CircuitFamily n m k} →
+              {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR B.L} →
+                {ℓ η : ℝ} →
+                  (G : Polygon.Transfer.NormalForm.Sectors.Tuned B P ℓ η) →
+                    Polygon.Transfer.NormalForm.Sectors.PhysicalSamples B P ℓ G.clock → Prop :=
+fun {n m k} [NeZero n] [NeZero m] {R} {hn} {hR} {B} {P} {ℓ η} G A =>
+  ∀ (x : ↥(Polygon.OrbitMark.space n)),
+    have U := ⋯.choose;
+    ∀ (E : Finset (Fin (P.n + 1))),
+      Polygon.Transfer.NormalForm.Sectors.Isolated E →
+        ∀ (w : G.Y.SlotWord (G.clock E)),
+          (∀ (i : Fin ((G.clock E).degree + 1)), ¬G.Y.nearTip ℓ (w i)) →
+            A.Relevant G.Y G.Z E w →
+              (∃ q V, Nonempty (G.F.Matching A.ordered (A.origins G.Y) ⋯ ⋯ E w V)) ∨
+                (∀ (i : Fin k), ¬A.Passage G.Y E w i) ∧
+                  Nonempty (G.F.OffAxis (G.clock E) w (Polygon.Transfer.NormalForm.adjusted B ⋯) G.D x (↑m / 2 - 3 / 4))
+def Polygon.Transfer.NormalForm.Sectors.HexDiskCover : {R : Polygon.Body} → 3 ≤ 6 → Polygon.Regular 6 R → Prop :=
+fun {R} hn hR =>
+  ∀ (j : Fin 12),
+    ∃ δ,
+      0 < δ ∧
+        ∀
+          (P :
+            Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR
+              (Polygon.Hexagon.Physical.baseLength (Polygon.Hexagon.trials j))),
+          P.t + P.t < δ →
+            ∀ (ht : P.t < 1),
+              ∀ᶠ (ℓ : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+                0 < ℓ →
+                  (∀ (η : ℝ), 0 < η → Polygon.Transfer.NormalForm.Sectors.HexOptions P ℓ η) →
+                    ∃ η, 0 < η ∧ ∃ G A, A.FineClock ∧ Polygon.Transfer.NormalForm.Sectors.HexDisks ht G A
+structure Polygon.Transfer.NormalForm.Sectors.Mobile.Matching {n r j q : ℕ} [NeZero n] [NeZero r] {R : Polygon.Body}
+  {hn : 3 ≤ n} {hR : Polygon.Regular n R} {B : Polygon.Transfer.CircuitFamily n r j} {C D : Polygon.Transfer.Cutoff}
+  {x : ↥(Polygon.OrbitMark.space n)} {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR B.L}
+  {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} {Z : Polygon.Transfer.NormalForm.Cone.Slab}
+  {T : Finset (Fin (P.n + 1)) → Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)} {ℓ : ℝ}
+  (F : Polygon.Transfer.NormalForm.Sectors.Mobile Y Z)
+  (H :
+    (E : Finset (Fin (P.n + 1))) →
+      Polygon.Transfer.NormalForm.Sectors.Isolated E → Polygon.Transfer.NormalForm.Sectors.Synced E (T E))
+  (A : Polygon.Transfer.NormalForm.Sectors.Mobile.Origins B Y ℓ) (hc : Polygon.Hexagon.Packet.Away C)
+  (hd : Polygon.Hexagon.Packet.Spectral.Surrounds D (Polygon.Transfer.NormalForm.adjusted B hc))
+  (E : Finset (Fin (P.n + 1))) (w : Y.SlotWord (T E)) {U : (c : Y.Center) → c.Box} (V : Fin q → Y.Piece U x r) : Type
+number of parameters: 27
+fields:
+  Polygon.Transfer.NormalForm.Sectors.Mobile.Matching.branches : F.Branches (T E) w
+      (Polygon.Transfer.NormalForm.adjusted B hc) D x V
+  Polygon.Transfer.NormalForm.Sectors.Mobile.Matching.index : Fin q → Fin j
+  Polygon.Transfer.NormalForm.Sectors.Mobile.Matching.shift : Fin q → ℝ
+  Polygon.Transfer.NormalForm.Sectors.Mobile.Matching.mask : Fin q → ℝ × ℝ → ℝ
+  Polygon.Transfer.NormalForm.Sectors.Mobile.Matching.h₁ : ∀ (u : Fin q), Continuous (self.mask u)
+  Polygon.Transfer.NormalForm.Sectors.Mobile.Matching.h₂ : ∀ (u : Fin q), HasCompactSupport (self.mask u)
+  Polygon.Transfer.NormalForm.Sectors.Mobile.Matching.ho : ∀ (u : Fin q), (V u).c.order ≠ r → self.mask u = 0
+  Polygon.Transfer.NormalForm.Sectors.Mobile.Matching.hf : ∀ s ∈ Set.Icc 0 1,
+      ∀ (u : Fin q),
+        let c := (V u).c;
+        ∀ (h : c.order = r),
+          B.length (self.index u) =
+              Polygon.Transfer.Shear.ArmRecord.phaseLength (Polygon.Transfer.NormalForm.Sectors.CornerPlan.label h)
+                (c.join.arm h) ∧
+            B.W (self.index u) = Polygon.Transfer.NormalForm.Sectors.CornerPlan.flux h (c.join.arm h) ∧
+              (∀ (v : ℝ × ℝ), self.mask u v ≠ 0 → c.A.Spaced fun x => v.1) ∧
+                ∀ᵐ (v : ℝ × ℝ),
+                  let y := c.F (Polygon.Transfer.NormalForm.Sectors.Longitudinal.axis c.S.degree v);
+                  (V u).a (0, s) y =
+                    self.mask u v •
+                      (Polygon.Transfer.NormalForm.Sectors.slotFrequency c.S (Polygon.Transfer.NormalForm.adjusted B hc)
+                          D y.2 *
+                        c.join.product y)
+  Polygon.Transfer.NormalForm.Sectors.Mobile.Matching.hp : ∀ (a : Fin j),
+      ∀ᵐ (v : ℝ × ℝ),
+        C.band.weight v.2 ≠ 0 →
+          (∑ u, if self.index u = a then self.mask u (v.1 - self.shift u, v.2) else 0) =
+            Polygon.Transfer.NormalForm.Sectors.Mobile.AxisPartition.wrap B.L (F.clockWeight H A E w a) v.1
+constructor:
+  Polygon.Transfer.NormalForm.Sectors.Mobile.Matching.mk {n r j q : ℕ} [NeZero n] [NeZero r] {R : Polygon.Body}
+    {hn : 3 ≤ n} {hR : Polygon.Regular n R} {B : Polygon.Transfer.CircuitFamily n r j} {C D : Polygon.Transfer.Cutoff}
+    {x : ↥(Polygon.OrbitMark.space n)} {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR B.L}
+    {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} {Z : Polygon.Transfer.NormalForm.Cone.Slab}
+    {T : Finset (Fin (P.n + 1)) → Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)} {ℓ : ℝ}
+    {F : Polygon.Transfer.NormalForm.Sectors.Mobile Y Z}
+    {H :
+      (E : Finset (Fin (P.n + 1))) →
+        Polygon.Transfer.NormalForm.Sectors.Isolated E → Polygon.Transfer.NormalForm.Sectors.Synced E (T E)}
+    {A : Polygon.Transfer.NormalForm.Sectors.Mobile.Origins B Y ℓ} {hc : Polygon.Hexagon.Packet.Away C}
+    {hd : Polygon.Hexagon.Packet.Spectral.Surrounds D (Polygon.Transfer.NormalForm.adjusted B hc)}
+    {E : Finset (Fin (P.n + 1))} {w : Y.SlotWord (T E)} {U : (c : Y.Center) → c.Box} {V : Fin q → Y.Piece U x r}
+    (branches : F.Branches (T E) w (Polygon.Transfer.NormalForm.adjusted B hc) D x V) (index : Fin q → Fin j)
+    (shift : Fin q → ℝ) (mask : Fin q → ℝ × ℝ → ℝ) (h₁ : ∀ (u : Fin q), Continuous (mask u))
+    (h₂ : ∀ (u : Fin q), HasCompactSupport (mask u)) (ho : ∀ (u : Fin q), (V u).c.order ≠ r → mask u = 0)
+    (hf :
+      ∀ s ∈ Set.Icc 0 1,
+        ∀ (u : Fin q),
+          let c := (V u).c;
+          ∀ (h : c.order = r),
+            B.length (index u) =
+                Polygon.Transfer.Shear.ArmRecord.phaseLength (Polygon.Transfer.NormalForm.Sectors.CornerPlan.label h)
+                  (c.join.arm h) ∧
+              B.W (index u) = Polygon.Transfer.NormalForm.Sectors.CornerPlan.flux h (c.join.arm h) ∧
+                (∀ (v : ℝ × ℝ), mask u v ≠ 0 → c.A.Spaced fun x => v.1) ∧
+                  ∀ᵐ (v : ℝ × ℝ),
+                    let y := c.F (Polygon.Transfer.NormalForm.Sectors.Longitudinal.axis c.S.degree v);
+                    (V u).a (0, s) y =
+                      mask u v •
+                        (Polygon.Transfer.NormalForm.Sectors.slotFrequency c.S
+                            (Polygon.Transfer.NormalForm.adjusted B hc) D y.2 *
+                          c.join.product y))
+    (hp :
+      ∀ (a : Fin j),
+        ∀ᵐ (v : ℝ × ℝ),
+          C.band.weight v.2 ≠ 0 →
+            (∑ u, if index u = a then mask u (v.1 - shift u, v.2) else 0) =
+              Polygon.Transfer.NormalForm.Sectors.Mobile.AxisPartition.wrap B.L (F.clockWeight H A E w a) v.1) :
+    F.Matching H A hc hd E w V
+structure Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData {n : ℕ} [NeZero n] {R : Polygon.Body} {hn : 3 ≤ n}
+  {hR : Polygon.Regular n R} {L : ℝ} {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR L}
+  (Y : Polygon.Transfer.NormalForm.Sectors.Mesh P) (Z : Polygon.Transfer.NormalForm.Cone.Slab)
+  (S : Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)) (w : Y.SlotWord S) : Type
+number of parameters: 11
+fields:
+  Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData.center : Fin (S.degree + 1) → Polygon.Plane
+  Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData.clearance : ℝ
+  Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData.high : 5 ≤ n
+  Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData.pos : 0 < self.clearance
+  Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData.reference : Polygon.Transfer.NormalForm.Sectors.Reference P
+      self.clearance S (Y.A.edge ∘ w) self.center
+  Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData.near : Y.Centered S w self.center ⋯.choose
+  Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData.short : Y.ShortPair Z ⋯.choose
+  Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData.support : ∀ (i : Fin (S.degree + 1)),
+      Y.A.supports (w i) ⊆ Metric.closedBall (self.center i) ⋯.choose
+  Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData.legal : ∀
+      i ∉
+        Polygon.Transfer.NormalForm.Sectors.CornerPlan.directSet (Y.A.edge ∘ w)
+          (Polygon.Transfer.NormalForm.Sectors.elapsed P S) self.center,
+      Polygon.Transfer.NormalForm.Sectors.CornerPlan.Strict (Y.A.edge ∘ w) self.center i
+constructor:
+  Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData.mk {n : ℕ} [NeZero n] {R : Polygon.Body} {hn : 3 ≤ n}
+    {hR : Polygon.Regular n R} {L : ℝ} {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR L}
+    {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} {Z : Polygon.Transfer.NormalForm.Cone.Slab}
+    {S : Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)} {w : Y.SlotWord S}
+    (center : Fin (S.degree + 1) → Polygon.Plane) (clearance : ℝ) (high : 5 ≤ n) (pos : 0 < clearance)
+    (reference : Polygon.Transfer.NormalForm.Sectors.Reference P clearance S (Y.A.edge ∘ w) center)
+    (near : Y.Centered S w center ⋯.choose) (short : Y.ShortPair Z ⋯.choose)
+    (support : ∀ (i : Fin (S.degree + 1)), Y.A.supports (w i) ⊆ Metric.closedBall (center i) ⋯.choose)
+    (legal :
+      ∀
+        i ∉
+          Polygon.Transfer.NormalForm.Sectors.CornerPlan.directSet (Y.A.edge ∘ w)
+            (Polygon.Transfer.NormalForm.Sectors.elapsed P S) center,
+        Polygon.Transfer.NormalForm.Sectors.CornerPlan.Strict (Y.A.edge ∘ w) center i) :
+    Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData Y Z S w
+structure Polygon.Transfer.NormalForm.Sectors.Mobile.Branches {n r : ℕ} [NeZero n] {R : Polygon.Body} {hn : 3 ≤ n}
+  {hR : Polygon.Regular n R} {L : ℝ} {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR L}
+  {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} {Z : Polygon.Transfer.NormalForm.Cone.Slab}
+  {U : (c : Y.Center) → c.Box} (F : Polygon.Transfer.NormalForm.Sectors.Mobile Y Z)
+  (S : Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)) (w : Y.SlotWord S) (C D : Polygon.Transfer.Cutoff)
+  (x : ↥(Polygon.OrbitMark.space n)) {q : ℕ} (A : Fin q → Y.Piece U x r) : Type
+number of parameters: 19
+fields:
+  Polygon.Transfer.NormalForm.Sectors.Mobile.Branches.W : Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData Y Z S w
+  Polygon.Transfer.NormalForm.Sectors.Mobile.Branches.order : ℕ
+  Polygon.Transfer.NormalForm.Sectors.Mobile.Branches.enough : ↑r / 2 - 3 / 4 ≤ ↑self.order
+  Polygon.Transfer.NormalForm.Sectors.Mobile.Branches.expansion : Polygon.Transfer.NormalForm.Sectors.Seam.Assembly w A
+      (F.sumField S w self.W.center self.W.direct self.W.series C D x self.order)
+constructor:
+  Polygon.Transfer.NormalForm.Sectors.Mobile.Branches.mk {n r : ℕ} [NeZero n] {R : Polygon.Body} {hn : 3 ≤ n}
+    {hR : Polygon.Regular n R} {L : ℝ} {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR L}
+    {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} {Z : Polygon.Transfer.NormalForm.Cone.Slab}
+    {U : (c : Y.Center) → c.Box} {F : Polygon.Transfer.NormalForm.Sectors.Mobile Y Z}
+    {S : Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)} {w : Y.SlotWord S} {C D : Polygon.Transfer.Cutoff}
+    {x : ↥(Polygon.OrbitMark.space n)} {q : ℕ} {A : Fin q → Y.Piece U x r}
+    (W : Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData Y Z S w) (order : ℕ) (enough : ↑r / 2 - 3 / 4 ≤ ↑order)
+    (expansion :
+      Polygon.Transfer.NormalForm.Sectors.Seam.Assembly w A (F.sumField S w W.center W.direct W.series C D x order)) :
+    F.Branches S w C D x A
+structure Polygon.Transfer.NormalForm.Sectors.Seam.Assembly {n : ℕ} [NeZero n] {R : Polygon.Body} {hn : 3 ≤ n}
+  {hR : Polygon.Regular n R} {L : ℝ} {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR L}
+  {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} {U : (c : Y.Center) → c.Box} {x : ↥(Polygon.OrbitMark.space n)}
+  {r q : ℕ} {S : Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)} (w : Y.SlotWord S)
+  (A : Fin q → Y.Piece U x r) (g : ℝ → ℝ → Polygon.Transfer.NormalForm.Sectors.CycleSpace S.degree → ℂ) : Type
+number of parameters: 16
+fields:
+  Polygon.Transfer.NormalForm.Sectors.Seam.Assembly.same : ∀ (i : Fin q), (A i).c.S = S ∧ (A i).c.w ≍ w
+  Polygon.Transfer.NormalForm.Sectors.Seam.Assembly.t : ℕ
+  Polygon.Transfer.NormalForm.Sectors.Seam.Assembly.other : Fin self.t →
+      Polygon.Transfer.NormalForm.Sectors.FastPatch.Patch (Polygon.Transfer.NormalForm.Sectors.CycleSpace S.degree)
+  Polygon.Transfer.NormalForm.Sectors.Seam.Assembly.cover : ∀ᶠ (h : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+      ∀ s ∈ Set.Icc 0 1,
+        ∃ D M,
+          ∀ᵐ (v : Polygon.Transfer.NormalForm.Sectors.CycleSpace S.degree),
+            g h s v = ∑ i, (D i).sum v + ∑ j, (M j).sum v
+constructor:
+  Polygon.Transfer.NormalForm.Sectors.Seam.Assembly.mk {n : ℕ} [NeZero n] {R : Polygon.Body} {hn : 3 ≤ n}
+    {hR : Polygon.Regular n R} {L : ℝ} {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR L}
+    {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} {U : (c : Y.Center) → c.Box} {x : ↥(Polygon.OrbitMark.space n)}
+    {r q : ℕ} {S : Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)} {w : Y.SlotWord S}
+    {A : Fin q → Y.Piece U x r} {g : ℝ → ℝ → Polygon.Transfer.NormalForm.Sectors.CycleSpace S.degree → ℂ}
+    (same : ∀ (i : Fin q), (A i).c.S = S ∧ (A i).c.w ≍ w) (t : ℕ)
+    (other :
+      Fin t →
+        Polygon.Transfer.NormalForm.Sectors.FastPatch.Patch (Polygon.Transfer.NormalForm.Sectors.CycleSpace S.degree))
+    (cover :
+      ∀ᶠ (h : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+        ∀ s ∈ Set.Icc 0 1,
+          ∃ D M,
+            ∀ᵐ (v : Polygon.Transfer.NormalForm.Sectors.CycleSpace S.degree),
+              g h s v = ∑ i, (D i).sum v + ∑ j, (M j).sum v) :
+    Polygon.Transfer.NormalForm.Sectors.Seam.Assembly w A g
+structure Polygon.Transfer.NormalForm.Sectors.Mobile.OffAxis {n : ℕ} [NeZero n] {R : Polygon.Body} {hn : 3 ≤ n}
+  {hR : Polygon.Regular n R} {L : ℝ} {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR L}
+  {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} {Z : Polygon.Transfer.NormalForm.Cone.Slab}
+  (F : Polygon.Transfer.NormalForm.Sectors.Mobile Y Z) (S : Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1))
+  (w : Y.SlotWord S) (C D : Polygon.Transfer.Cutoff) (x : ↥(Polygon.OrbitMark.space n)) (q : ℝ) : Type
+number of parameters: 16
+fields:
+  Polygon.Transfer.NormalForm.Sectors.Mobile.OffAxis.t : ℕ
+  Polygon.Transfer.NormalForm.Sectors.Mobile.OffAxis.patches : Fin self.t →
+      Polygon.Transfer.NormalForm.Sectors.Drift.Patch (Polygon.Transfer.NormalForm.Sectors.CycleSpace S.degree) q
+  Polygon.Transfer.NormalForm.Sectors.Mobile.OffAxis.cover : ∀ᶠ (h : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+      ∀ s ∈ Set.Icc 0 1,
+        ∃ M,
+          ∀ᵐ (v : Polygon.Transfer.NormalForm.Sectors.CycleSpace S.degree),
+            F.field C D S w (Polygon.Transfer.NormalForm.domain hn hR x h s) (h • s • x) h v = ∑ j, (M j).sum v
+constructor:
+  Polygon.Transfer.NormalForm.Sectors.Mobile.OffAxis.mk {n : ℕ} [NeZero n] {R : Polygon.Body} {hn : 3 ≤ n}
+    {hR : Polygon.Regular n R} {L : ℝ} {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR L}
+    {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} {Z : Polygon.Transfer.NormalForm.Cone.Slab}
+    {F : Polygon.Transfer.NormalForm.Sectors.Mobile Y Z} {S : Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)}
+    {w : Y.SlotWord S} {C D : Polygon.Transfer.Cutoff} {x : ↥(Polygon.OrbitMark.space n)} {q : ℝ} (t : ℕ)
+    (patches :
+      Fin t →
+        Polygon.Transfer.NormalForm.Sectors.Drift.Patch (Polygon.Transfer.NormalForm.Sectors.CycleSpace S.degree) q)
+    (cover :
+      ∀ᶠ (h : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+        ∀ s ∈ Set.Icc 0 1,
+          ∃ M,
+            ∀ᵐ (v : Polygon.Transfer.NormalForm.Sectors.CycleSpace S.degree),
+              F.field C D S w (Polygon.Transfer.NormalForm.domain hn hR x h s) (h • s • x) h v = ∑ j, (M j).sum v) :
+    F.OffAxis S w C D x q
+structure Polygon.Transfer.NormalForm.Sectors.Drift.Patch (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [MeasureTheory.MeasureSpace E] (q : ℝ) : Type
+number of parameters: 5
+fields:
+  Polygon.Transfer.NormalForm.Sectors.Drift.Patch.field : ℝ → ℝ → E → ℂ
+  Polygon.Transfer.NormalForm.Sectors.Drift.Patch.d : ℝ → ℝ → E
+  Polygon.Transfer.NormalForm.Sectors.Drift.Patch.weight : ℝ → ℝ → E → ℂ
+  Polygon.Transfer.NormalForm.Sectors.Drift.Patch.N : ℕ
+  Polygon.Transfer.NormalForm.Sectors.Drift.Patch.bound : E → ℝ
+  Polygon.Transfer.NormalForm.Sectors.Drift.Patch.majorant : MeasureTheory.Integrable self.bound MeasureTheory.volume
+  Polygon.Transfer.NormalForm.Sectors.Drift.Patch.test : ∀ᶠ (h : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+      ∀ s ∈ Set.Icc 0 1,
+        let f := self.field h s;
+        let u := self.weight h s;
+        let b := self.d h s;
+        MeasureTheory.Integrable f MeasureTheory.volume ∧
+          (∀ j < self.N,
+              MeasureTheory.Integrable (fun v => u v * Polygon.Transfer.NormalForm.Sectors.Drift.residue b u f j v)
+                MeasureTheory.volume) ∧
+            ∀ᵐ (v : E), ‖Polygon.Transfer.NormalForm.Sectors.Drift.residue b u f self.N v‖ ≤ self.bound v * h ^ q
+constructor:
+  Polygon.Transfer.NormalForm.Sectors.Drift.Patch.mk {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [MeasureTheory.MeasureSpace E] {q : ℝ} (field : ℝ → ℝ → E → ℂ) (d : ℝ → ℝ → E) (weight : ℝ → ℝ → E → ℂ) (N : ℕ)
+    (bound : E → ℝ) (majorant : MeasureTheory.Integrable bound MeasureTheory.volume)
+    (test :
+      ∀ᶠ (h : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+        ∀ s ∈ Set.Icc 0 1,
+          let f := field h s;
+          let u := weight h s;
+          let b := d h s;
+          MeasureTheory.Integrable f MeasureTheory.volume ∧
+            (∀ j < N,
+                MeasureTheory.Integrable (fun v => u v * Polygon.Transfer.NormalForm.Sectors.Drift.residue b u f j v)
+                  MeasureTheory.volume) ∧
+              ∀ᵐ (v : E), ‖Polygon.Transfer.NormalForm.Sectors.Drift.residue b u f N v‖ ≤ bound v * h ^ q) :
+    Polygon.Transfer.NormalForm.Sectors.Drift.Patch E q
+
 Transitive dependency checks
+Polygon.disk_complete: 23101 constants in 2579 modules
+  uses Polygon.Transfer.NormalForm.Sectors.PhysicalSamples.CoreSymbols.missing
+  uses Polygon.Transfer.NormalForm.Sectors.HexSamples.CoreSymbols.missing
+  uses Polygon.Transfer.NormalForm.Sectors.Mobile.Matching.compare
+  uses Polygon.Transfer.NormalForm.Sectors.Mobile.OffAxis.rate
+  uses Polygon.Transfer.NormalForm.Sectors.Drift.identity
+  uses Polygon.Transfer.NormalForm.Sectors.HexSamples.closed_clock
+  uses Polygon.Transfer.NormalForm.Sectors.PhysicalSamples.closed_clock
+  uses Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.stationary
+  uses Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.axis_derivative
+  uses Polygon.Transfer.NormalForm.Sectors.Mobile.cyclic_expansion
+  uses Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData.strict
+  uses Polygon.Transfer.NormalForm.Sectors.Seam.full_disk
+  uses Polygon.Transfer.NormalForm.Sectors.FastPatch.one_power
+  uses Polygon.Transfer.NormalForm.Sectors.CornerPlan.Spaced.gram_det
+  uses Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.signed_flux
+  uses Polygon.Transfer.NormalForm.Sectors.Mobile.AxisPartition.wrap_integral
+Polygon.hexagon_disk_complete: 23102 constants in 2579 modules
+  uses Polygon.Transfer.NormalForm.Sectors.HexDisks.matching
+  uses Polygon.Transfer.NormalForm.Sectors.Mobile.value_sum_wrapped
+  uses Polygon.Transfer.NormalForm.Sectors.Mobile.product_field
 Polygon.Transfer.NormalForm.Sectors.hexagon_registered_trace: 6875 constants in 1005 modules
   uses Polygon.Transfer.NormalForm.Sectors.Mobile.amount_sum
   uses Polygon.Transfer.NormalForm.Sectors.Mobile.observed_trimmed
   uses Polygon.Transfer.NormalForm.Sectors.HexCurve.family_curves
   uses Polygon.Transfer.NormalForm.Sectors.mobile_double_meshes
   uses Polygon.Transfer.NormalForm.Sectors.Mesh.backTest
-Polygon.mobile_complete: 21698 constants in 2390 modules
+Polygon.mobile_complete: 21695 constants in 2390 modules
   uses Polygon.Transfer.NormalForm.Sectors.Mobile.observed_trimmed
   uses Polygon.Transfer.NormalForm.Sectors.Mesh.back_slot_rate
   uses Polygon.Transfer.NormalForm.Sectors.Mesh.backTest
@@ -847,13 +1172,13 @@ Polygon.mobile_complete: 21698 constants in 2390 modules
   uses Polygon.Transfer.NormalForm.Sectors.Mesh.Shielded.screen_family
   uses Polygon.Transfer.NormalForm.Sectors.Mesh.wall_screen_tail
   uses Polygon.Transfer.NormalForm.Sectors.Mesh.lifted_family
-  uses Polygon.Transfer.NormalForm.Sectors.Mesh.open_stationary
+  uses Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.stationary
   uses Polygon.Transfer.NormalForm.Sectors.Mesh.Center.Valid.mass_rate
   uses Polygon.Transfer.NormalForm.Sectors.Mobile.signed_integral
   uses Polygon.Transfer.NormalForm.Sectors.Mobile.amount_sum
   uses Polygon.Transfer.CircuitFamily.frozen_error
   uses Polygon.two_mode_diameter
-Polygon.hexagon_mobile_complete: 21699 constants in 2390 modules
+Polygon.hexagon_mobile_complete: 21696 constants in 2390 modules
   uses Polygon.Transfer.NormalForm.Sectors.Mobile.symbol_sum
 Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_slot_rate: 5181 constants in 775 modules
   uses Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_initial_pairs
@@ -3216,5 +3541,53 @@ Polygon.Transfer.NormalForm.Sectors.Mesh.ClearMesh.shrink
 Polygon.Transfer.NormalForm.Sectors.HexSamples.no_origin
 Polygon.Transfer.NormalForm.Sectors.Mobile.measured_difference
 Polygon.Transfer.NormalForm.Sectors.hexagon_registered_trace
+Polygon.Transfer.NormalForm.Sectors.Mobile.smooth_cycles
+Polygon.Transfer.NormalForm.Sectors.Mobile.product_field
+Polygon.Transfer.NormalForm.Sectors.Mobile.cyclic_expansion
+Polygon.Transfer.NormalForm.Sectors.Mobile.WindowData.strict
+Polygon.Transfer.NormalForm.Sectors.Mobile.width_exists
+Polygon.Transfer.NormalForm.Sectors.Mobile.sumField_rate
+Polygon.Transfer.NormalForm.Sectors.Mobile.Branches.trace
+Polygon.Transfer.NormalForm.Sectors.Seam.full_disk
+Polygon.Transfer.NormalForm.Sectors.Seam.split_mass
+Polygon.Transfer.NormalForm.Sectors.Seam.Disk.exact_sum
+Polygon.Transfer.NormalForm.Sectors.Seam.Assembly.estimate
+Polygon.Transfer.NormalForm.Sectors.FastPatch.one_power
+Polygon.Transfer.NormalForm.Sectors.FastPatch.uniform
+Polygon.Transfer.NormalForm.Sectors.FastPatch.Patch.rapid
+Polygon.Transfer.NormalForm.Sectors.Drift.identity
+Polygon.Transfer.NormalForm.Sectors.Drift.step_phase
+Polygon.Transfer.NormalForm.Sectors.Drift.Patch.rate
+Polygon.Transfer.NormalForm.Sectors.Mobile.OffAxis.rate
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Located.join
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.axis_derivative
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.moving_stationary
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.stationary
+Polygon.Transfer.NormalForm.Sectors.Mesh.center_exists
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Spaced.gram_det
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.signed_flux
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.coefficient_at
+Polygon.Transfer.NormalForm.Sectors.Mesh.Center.lead_mixed
+Polygon.Transfer.NormalForm.Sectors.Mesh.Center.hex_arm
+Polygon.Transfer.NormalForm.Sectors.Mesh.Center.selected_arm
+Polygon.Transfer.NormalForm.Sectors.Mobile.AxisPartition.labelled
+Polygon.Transfer.NormalForm.Sectors.Mobile.AxisPartition.wrap_integral
+Polygon.Transfer.NormalForm.Sectors.Mobile.open_masks
+Polygon.Transfer.NormalForm.Sectors.Mobile.value_sum_wrapped
+Polygon.Transfer.NormalForm.Sectors.Mobile.Matching.compare
+Polygon.Transfer.NormalForm.Sectors.PhysicalSamples.closed_clock
+Polygon.Transfer.NormalForm.Sectors.HexSamples.closed_clock
+Polygon.Transfer.NormalForm.Sectors.PhysicalSamples.CoreSymbols.missing
+Polygon.Transfer.NormalForm.Sectors.HexSamples.CoreSymbols.missing
+Polygon.Transfer.NormalForm.Sectors.physical_core_trace
+Polygon.Transfer.NormalForm.Sectors.hexagon_core_trace
+Polygon.Transfer.NormalForm.Sectors.PhysicalDisks.matching
+Polygon.Transfer.NormalForm.Sectors.HexDisks.matching
+Polygon.Transfer.NormalForm.Sectors.PhysicalDiskCover.core
+Polygon.Transfer.NormalForm.Sectors.HexDiskCover.core
+Polygon.core_complete
+Polygon.hexagon_core_complete
+Polygon.disk_complete
+Polygon.hexagon_disk_complete
 Polygon.Transfer.Shear.Spelling.reduced_reduce
 Polygon.Transfer.Shear.Spelling.clean_fixed

@@ -1,4 +1,4 @@
-import Polygon.OrbitMobileStationary
+import Polygon.OrbitSeamCoefficient
 
 /-! # Simultaneous chart selection before choosing a finite partition -/
 noncomputable section
@@ -28,15 +28,24 @@ structure Center (Y : Mesh P) where
   hl : l ∈ sheets (Y.A.edge ∘ w) (elapsed P S) V
   located : (plan _ _ _ hl).Located R
   fixed : ¬(plan _ _ _ hl).Varies R
-  inside : ∀ i, V i ∈ interior R.pts
+  join : (plan _ _ _ hl).Join
   corner : (plan _ _ _ hl).cuts.Nonempty
   p : Samples S.degree
   pos : ∀ i, 0 < p i
 
+/-- A stationary reflected sheet produces a full-disk center, even if
+some reference positions lie on open sides. -/
+theorem center_exists (hl : l ∈ sheets (Y.A.edge ∘ w) (elapsed P S) V)
+    (H : (plan _ _ _ hl).Located R) (hv : ¬(plan _ _ _ hl).Varies R)
+    (hc : (plan _ _ _ hl).cuts.Nonempty) {p : Samples S.degree} (hp : ∀ i, 0 < p i) :
+    ∃ c : Y.Center, c.S = S ∧ HEq c.w w ∧ HEq c.V V ∧ HEq c.l l ∧ HEq c.p p := by
+  obtain ⟨J⟩ := H.join hv hn hR
+  exact ⟨⟨S,w,V,l,hl,H,hv,J,hc,p,hp⟩,rfl,HEq.rfl,HEq.rfl,HEq.rfl,HEq.rfl⟩
+
 namespace Center
 variable (c : Y.Center)
 abbrev A := plan _ _ _ c.hl
-abbrev J := directSet (Y.A.edge ∘ c.w) (elapsed P c.S) c.V
+abbrev J := c.A.cutsᶜ
 abbrev F := frame c.V c.A.entering c.located.unit
 abbrev order := c.A.cuts.card
 abbrev Symbol := ℝ × ℝ → CycleSpace c.S.degree → ℂ
@@ -60,11 +69,11 @@ def Smooth (U : c.Box) (a : c.Symbol) :=
 
 def mass (x : space n) (a : c.Symbol) (h s : ℝ) :=
   physicalMass c.S.degree c.J.card
-    (Y.slotPhase c.S c.w c.V c.J c.l (h • s • x)) (a (h,s)) h
+    (c.join.phaseAt (h • s • x)) (a (h,s)) h
 
 def lead (U : c.Box) (x : space n) (a : c.Symbol) (s : ℝ) :=
   (Longitudinal.base c.S.degree) •
-    (phase (((c.S.degree:ℝ)+1)*π/4) * ∫ r, c.A.coefficient U.b c.F x a s (axis c.S.degree r))
+    (phase (((c.S.degree:ℝ)+1)*π/4) * ∫ r, c.join.coefficient U.b c.F x a s (axis c.S.degree r))
 
 def Valid (U : c.Box) (x : space n) : Prop :=
   ∀ a : c.Symbol, c.Smooth U a → Rate ((c.order:ℝ)/2)
@@ -72,7 +81,7 @@ def Valid (U : c.Box) (x : space n) : Prop :=
 
 theorem ready (x : space n) : ∃ U : c.Box, c.Valid U x := by
   obtain ⟨b,D,hb,hd,δ,hδ,K,hK,hz,hsub,ht⟩ :=
-    open_stationary c.hl c.located c.fixed c.inside c.corner c.pos x
+    c.join.stationary c.located hn c.corner c.pos x
   refine ⟨⟨b,D,hb,hd,δ,hδ,K,hK,hz,hsub⟩,fun a ha => ?_⟩
   obtain ⟨M,hM⟩ := ht a ha.1 ha.2
   refine ⟨M,?_⟩
