@@ -2652,3 +2652,27 @@ import Polygon
 #print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.adjoint_front
 #print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.retained_course
 #print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets
+
+-- The trial-sine diameter inequality and the sharp transverse bound.
+#check Polygon.two_mode_diameter
+#check Polygon.two_mode_compact
+#check Polygon.Trials.Slab.sharp_minimum_width
+#print Polygon.Trials.Slab.minimumWidth
+#print axioms Polygon.Trials.HalfWave.trial_mass
+#print axioms Polygon.Trials.HalfWave.trial_energy
+#print axioms Polygon.Trials.sine_test
+#print axioms Polygon.Trials.Slab.average_mass
+#print axioms Polygon.Trials.Slab.average_energy
+#print axioms Polygon.Trials.Slab.good_shift
+#print axioms Polygon.Trials.localize_slab
+#print axioms Polygon.Trials.pair_bound
+#print axioms Polygon.Trials.two_copies
+#print axioms Polygon.Trials.chord_trial
+#print axioms Polygon.Trials.Slab.sharp_width
+#print axioms Polygon.Trials.Slab.minimumWidth_pos
+#print axioms Polygon.Trials.Slab.width_lower
+#print axioms Polygon.Trials.Slab.sharp_minimum_width
+#print axioms Polygon.two_mode_diameter
+#print axioms Polygon.sine_strip
+#print axioms Polygon.two_mode_inputs
+#print axioms Polygon.two_mode_compact

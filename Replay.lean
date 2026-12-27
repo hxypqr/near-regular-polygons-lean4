@@ -31,6 +31,7 @@ def main : IO Unit := do
       `Polygon.block_complete, `Polygon.hexagon_block_complete,
       `Polygon.triangle_germs, `Polygon.square_germs, `Polygon.block_germs,
       `Polygon.HeatJetSpan.axis_span_with_constants, `Polygon.Sharp.Perimeter.heat_distinguishes,
+      `Polygon.two_mode_diameter, `Polygon.Trials.Slab.sharp_minimum_width, `Polygon.two_mode_compact,
       `Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets,
       `Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary,
       `Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_screen_packet] do

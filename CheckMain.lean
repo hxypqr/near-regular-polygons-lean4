@@ -101,3 +101,14 @@ example [NeZero n] (hn : 3 ≤ n) (hR : Regular n R) (h₅ : 5 ≤ n) (h₆ : n 
 #print axioms Polygon.square_germs
 #print axioms Polygon.HeatJetSpan.axis_span
 #print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets
+
+-- Compactness for an arbitrary sequence from just the first two eigenvalues.
+example (K : ℕ → Body) (M δ : ℝ) (hδ : 0 < δ)
+    (hs : ∀ᶠ i in atTop, eigen (K i) 0 ≤ M ∧ δ ≤ eigen (K i) 1 - eigen (K i) 0) :
+    ∃ W : Body, ∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (fun i => gap (K (φ i)) W) atTop (𝓝 0) ∧
+      ∀ j, Tendsto (fun i => eigen (K (φ i)) j) atTop (𝓝 (eigen W j)) :=
+  two_mode_compact K hδ hs
+
+#print axioms Polygon.two_mode_diameter
+#print axioms Polygon.two_mode_compact
+#print axioms Polygon.Trials.Slab.sharp_minimum_width

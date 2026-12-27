@@ -28,7 +28,10 @@ def main : IO Unit := do
     (`Polygon.HeatJetSpan.axis_span_with_constants, [band, transfer]),
     (`Polygon.Sharp.Perimeter.heat_distinguishes, [perimeter]),
     (passage, [iterate, uniform]),
-    (`Polygon.block_complete, [])]
+    (`Polygon.two_mode_diameter, [`Polygon.Trials.sine_test, `Polygon.Trials.localize_slab,
+      `Polygon.Trials.two_copies]),
+    (`Polygon.two_mode_compact, [`Polygon.two_mode_diameter, `Polygon.Trials.Slab.sharp_width]),
+    (`Polygon.block_complete, [`Polygon.two_mode_diameter, `Polygon.Trials.Slab.sharp_width])]
   for (t, required) in plans do
     unless idx.contains t do throw (IO.userError s!"Unknown target {t}")
     let mut seen : Std.HashSet Name := {}

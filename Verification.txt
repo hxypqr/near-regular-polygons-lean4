@@ -7,6 +7,9 @@ Unconditional low-order results and auxiliary estimates within their stated doma
   Polygon.square_germs (minimum of seven scalar analytic measurements)
   Polygon.Sharp.Perimeter.heat_distinguishes (all orders)
   Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets (retained ray with chart input)
+  Polygon.two_mode_diameter (convex bodies)
+  Polygon.two_mode_compact (bounded first eigenvalue and positive gap bound)
+  Polygon.Trials.Slab.sharp_minimum_width (all eigenvalues)
   Polygon.triangle_exact_range
   Polygon.square_exact_range
   Polygon.joint_corner_counterexample (obstruction at every order)
@@ -28,12 +31,12 @@ mathlib 520045ab14e26149ee970e2e617ca04b09bde5d6
 Local build used a path override for the cached checkout of the pinned mathlib.
 The repository uses a portable manifest. Cache and build products are excluded.
 
-Build passed for 3154 project modules including Polygon.
-CheckMain.lean passed for the seven directly quantified examples.
-Audit passed for 2228 selected theorem statements.
+Build passed for 3166 project modules including Polygon.
+CheckMain.lean passed for the eight directly quantified examples.
+Audit passed for 2246 selected theorem statements.
 Axiom dependency union = propext, Classical.choice, Quot.sound
 Kernel replay into a mathlib-only environment passed.
-38162 logical declarations were checked. 65 generated executable
+38269 logical declarations were checked. 65 generated executable
 recursion helpers were omitted by Replay.lean.
 
 Independent Python check of the six hexagon blocks passed.
@@ -625,6 +628,20 @@ Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets {N : ℕ} [NeZero N] {R
                                                   Polygon.Hexagon.Packet.Spectral.Evolution.mirrorWave (out β f)‖ ≤
                                               M * h ^ q
 
+Two-eigenvalue estimates
+Polygon.two_mode_diameter (K : Polygon.Body) (s : ℝ) (hs : 0 < s) (hs' : s < 1) :
+  (Polygon.eigen K 1 - Polygon.eigen K 0 / (1 - s) ^ 2) * Metric.diam K.pts ^ 2 ≤ Real.pi ^ 2 / s ^ 2
+Polygon.two_mode_compact (K : ℕ → Polygon.Body) {M δ : ℝ} (hδ : 0 < δ)
+  (h : ∀ᶠ (i : ℕ) in Filter.atTop, Polygon.eigen (K i) 0 ≤ M ∧ δ ≤ Polygon.eigen (K i) 1 - Polygon.eigen (K i) 0) :
+  ∃ W φ,
+    StrictMono φ ∧
+      Polygon.Approaches (K ∘ φ) W ∧
+        ∀ (j : ℕ), Filter.Tendsto (fun i => Polygon.eigen (K (φ i)) j) Filter.atTop (nhds (Polygon.eigen W j))
+Polygon.Trials.Slab.sharp_minimum_width (K : Polygon.Body) (j : ℕ) :
+  Real.pi ^ 2 / Polygon.Trials.Slab.minimumWidth K ^ 2 ≤ Polygon.eigen K j
+def Polygon.Trials.Slab.minimumWidth : Polygon.Body → ℝ :=
+fun K => sInf (Polygon.Trials.Slab.widths K)
+
 Transitive dependency checks
 Polygon.triangle_germs: 7772 constants in 735 modules
   uses Polygon.HeatSample.ae_germs_on
@@ -646,7 +663,16 @@ Polygon.Sharp.Perimeter.heat_distinguishes: 3062 constants in 330 modules
 Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets: 1961 constants in 319 modules
   uses Polygon.Transfer.NormalForm.Sectors.Mesh.course_family_ray
   uses Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.ProfileDisk.rapid_family
-Polygon.block_complete: 21546 constants in 2332 modules
+Polygon.two_mode_diameter: 131 constants in 18 modules
+  uses Polygon.Trials.sine_test
+  uses Polygon.Trials.localize_slab
+  uses Polygon.Trials.two_copies
+Polygon.two_mode_compact: 195 constants in 22 modules
+  uses Polygon.two_mode_diameter
+  uses Polygon.Trials.Slab.sharp_width
+Polygon.block_complete: 21629 constants in 2344 modules
+  uses Polygon.two_mode_diameter
+  uses Polygon.Trials.Slab.sharp_width
   depends on Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets = false
   depends on Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary = false
 
@@ -2877,5 +2903,23 @@ Polygon.Transfer.NormalForm.Sectors.Mesh.screen_course
 Polygon.Transfer.NormalForm.Sectors.Mesh.adjoint_front
 Polygon.Transfer.NormalForm.Sectors.Mesh.retained_course
 Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets
+Polygon.Trials.HalfWave.trial_mass
+Polygon.Trials.HalfWave.trial_energy
+Polygon.Trials.sine_test
+Polygon.Trials.Slab.average_mass
+Polygon.Trials.Slab.average_energy
+Polygon.Trials.Slab.good_shift
+Polygon.Trials.localize_slab
+Polygon.Trials.pair_bound
+Polygon.Trials.two_copies
+Polygon.Trials.chord_trial
+Polygon.Trials.Slab.sharp_width
+Polygon.Trials.Slab.minimumWidth_pos
+Polygon.Trials.Slab.width_lower
+Polygon.Trials.Slab.sharp_minimum_width
+Polygon.two_mode_diameter
+Polygon.sine_strip
+Polygon.two_mode_inputs
+Polygon.two_mode_compact
 Polygon.Transfer.Shear.Spelling.reduced_reduce
 Polygon.Transfer.Shear.Spelling.clean_fixed

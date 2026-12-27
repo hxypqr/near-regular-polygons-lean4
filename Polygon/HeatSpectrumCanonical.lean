@@ -1,4 +1,5 @@
 import Polygon.HeatSpectrumFixed
+import Polygon.TwoModeCompactness
 
 /-! # Cutoff independent of the exponent for the physical chart -/
 noncomputable section
@@ -41,8 +42,8 @@ theorem canonical_fixed [Fintype ι]
   have cuts := cut_limits_of_shifts B S (D.whole hn hR)
     (fun _ h => Selection.spectral_continuity scaled_inclusion h) shifts
   let geom := geometry_of_sectors B (first_gap R) G' (proj.sectorData hn)
-  exact fixed_spectrum hn hR S (Selection.finite_compactness R) shape.coefficients B cuts geom
-    (fun _ h => finite_spectrum hn hR S (Selection.finite_compactness R) shape.coefficients B cuts geom h)
+  exact fixed_spectrum hn hR S (two_mode_inputs R).compact shape.coefficients B cuts geom
+    (fun _ h => finite_spectrum hn hR S (two_mode_inputs R).compact shape.coefficients B cuts geom h)
 
 end Polygon
 

@@ -4,7 +4,7 @@ A Lean 4 formalization in progress, based on Xiyu Hu, [We Can Hear the Shape of 
 
 ## Verified scope
 
-Start with [CheckMain.lean](CheckMain.lean) to see the quantifiers, including the arbitrary convex competitor, without expanding project definitions. Lean checks all seven examples directly against the imported results.
+Start with [CheckMain.lean](CheckMain.lean) to see the quantifiers, including the arbitrary convex competitor, without expanding project definitions. Lean checks all eight examples directly against the imported results.
 
 Start with [HeatSpectrumTheorem](Polygon/HeatSpectrumTheorem.lean) for the unconditional results at low orders and [HeatSpectrumBlocks](Polygon/HeatSpectrumBlocks.lean) for the current conditional theorem in general. The reference has unit side length. The first domain is a convex n-gon close to that reference modulo rigid motions. The second domain can be **any planar convex body**, with no closeness assumption for the positive results.
 
@@ -33,6 +33,19 @@ Start with [HeatSpectrumTheorem](Polygon/HeatSpectrumTheorem.lean) for the uncon
 * [HeatJetTheorem](Polygon/HeatJetTheorem.lean) treats **linear** spanning including products, with arbitrary Taylor order k. Order zero is unconditional. For n ≥ 5 other than six, `axis_span` requires [AxisAt](Polygon/HeatJetAxis.lean) for each positive d ≤ k. The earlier `AxisData` suffices through order n. The reduction gives the span even without adjoining constants. It uses [unprojected spectral transfer](Polygon/HeatJetSpanTransfer.lean), [mirror moments](Polygon/AllOrderMomentGrid.lean), and [highest-degree detection](Polygon/HeatJetSpan.lean).
 * [SharpPerimeter](Polygon/SharpPerimeter.lean) computes the nonzero difference of the two order-n perimeter coefficients on the explicit perturbation arcs. [SharpPerimeterHeat](Polygon/SharpPerimeterHeat.lean) proves that for every b > 0 a heat time in (0,b) separates their order-n coefficients. Both statements hold at all orders n ≥ 3 without wave hypotheses.
 
+
+### Compactness from two eigenvalues
+
+[TwoModeDiameter](Polygon/TwoModeDiameter.lean) proves the trial-sine diameter inequality for every planar convex body and every 0 < s < 1. In the paper's indexing the bound reads
+
+$$
+\lambda_2(K) \leq \frac{\lambda_1(K)}{(1-s)^2}
+                  + \frac{\pi^2}{s^2\operatorname{diam}(K)^2}.
+$$
+
+Lean numbers these eigenvalues 0 and 1 and clears the diameter denominator. [Smooth sine trials](Polygon/TwoModeSine.lean) approach the optimal transverse Rayleigh quotient. [Translation averaging](Polygon/TwoModeAverage.lean) selects a nonzero trial in a slab. [Two contractions](Polygon/TwoModePacking.lean) toward opposite endpoints put disjoint trials inside the original domain. The proof uses smooth approximations at both variational levels.
+
+[TwoModeAverageWidth](Polygon/TwoModeAverageWidth.lean) gives the sharp lower bound π²/w² for every eigenvalue, with w the minimum width. [TwoModeCompactness](Polygon/TwoModeCompactness.lean) proves subsequential compactness and convergence of each ordered eigenvalue from a uniform upper bound on the first and a positive lower bound on the gap. [HeatSpectrumCanonical](Polygon/HeatSpectrumCanonical.lean) uses this proof to choose the spectral cutoff. The earlier packing argument remains available separately.
 
 ### Local wave estimates
 

@@ -32,6 +32,19 @@ Start with [HeatSpectrumTheorem](Polygon/HeatSpectrumTheorem.lean) for the uncon
 * [SharpPerimeter](Polygon/SharpPerimeter.lean) computes the nonzero difference of the two order-n perimeter coefficients on the explicit perturbation arcs. [SharpPerimeterHeat](Polygon/SharpPerimeterHeat.lean) proves that for every b > 0 a heat time in (0,b) separates their order-n coefficients. Both statements hold at all orders n ≥ 3 without wave hypotheses.
 
 
+### Compactness from two eigenvalues
+
+[TwoModeDiameter](Polygon/TwoModeDiameter.lean) proves the trial-sine diameter inequality for every planar convex body and every 0 < s < 1. In the paper's indexing the bound reads
+
+$$
+\lambda_2(K) \leq \frac{\lambda_1(K)}{(1-s)^2}
+                  + \frac{\pi^2}{s^2\operatorname{diam}(K)^2}.
+$$
+
+Lean numbers these eigenvalues 0 and 1 and clears the diameter denominator. [Smooth sine trials](Polygon/TwoModeSine.lean) approach the optimal transverse Rayleigh quotient. [Translation averaging](Polygon/TwoModeAverage.lean) selects a nonzero trial in a slab. [Two contractions](Polygon/TwoModePacking.lean) toward opposite endpoints put disjoint trials inside the original domain. The proof uses smooth approximations at both variational levels.
+
+[TwoModeAverageWidth](Polygon/TwoModeAverageWidth.lean) gives the sharp lower bound π²/w² for every eigenvalue, with w the minimum width. [TwoModeCompactness](Polygon/TwoModeCompactness.lean) proves subsequential compactness and convergence of each ordered eigenvalue from a uniform upper bound on the first and a positive lower bound on the gap. [HeatSpectrumCanonical](Polygon/HeatSpectrumCanonical.lean) uses this proof to choose the spectral cutoff. The earlier packing argument remains available separately.
+
 ### Local wave estimates
 
 * [Mesh.passage_packets](Polygon/OrbitSpatialFamilyPassage.lean) propagates a bounded family of Schwartz packets through the full list between successive marked visits, in both operator orders. It uses a shared wall chart and the reflected outgoing velocity at exact impacts. The theorem controls the folded input. The wall comparison with the packet resolution, the terminal strict factors and the trace estimate remain open.
@@ -232,13 +245,12 @@ For orders other than six, [OrbitWordParamConeRegionAssembly](Polygon/OrbitWordP
 
 [Dependencies.lean](Dependencies.lean) follows types and proof bodies, including opaque constants. It checks the minimal-count argument in the analytic generation results, the unrestricted moment transfer in the Taylor span result and the use of the order-n coefficient in the heat separation theorem. It also checks that the passage estimate uses iteration and the uniform estimate on Schwartz families. It reports the use of the packet and stationary phase results by the general inverse theorem separately. At this revision those two results are still outside the proof of `block_complete`.
 
-For a proof-by-proof comparison with the manuscript, three distinctions remain relevant even where an alternate argument already suffices for a later application.
+For a proof-by-proof comparison with the manuscript, two distinctions remain relevant even where an alternate argument already suffices for a later application.
 
 * [TailArcReal](Polygon/TailArcReal.lean) constructs estimates on straight marked arcs. Checking the precise exponential rate on the full class of analytic arcs in Section 3 requires a separate argument.
 * [HeatLocateTriple](Polygon/HeatLocateTriple.lean) uses exact agreement on three scales s, s² and s³. The version with prescribed ratios and moving discrepancies in Section 10 needs its own check.
-* [FiniteCompact](Polygon/FiniteCompact.lean) gives spectral compactness by packing. The trial-sine inequality in the original two-eigenvalue argument of Section 11 is still a field of [TwoModeInputs](Polygon/Compact.lean).
 
-The Section 12 perimeter computation and heat separation now have separate endpoints. The distinction between the local theorem at the exact regular polygon and its neighborhood remains essential at high orders.
+The Section 11 diameter and sharp width estimates now enter the proof of the fixed cutoff. The Section 12 perimeter computation and heat separation now have separate endpoints. The distinction between the local theorem at the exact regular polygon and its neighborhood remains essential at high orders.
 
 ## Scope of the certificates
 
