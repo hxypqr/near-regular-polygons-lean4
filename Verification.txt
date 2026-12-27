@@ -7,6 +7,9 @@ Unconditional near-regular results at orders three and four
   Polygon.square_exact_range
   Polygon.joint_corner_counterexample (obstruction at every order)
 Conditional high-order reductions
+  Polygon.block_complete     needs HexBlockComparison at six and
+                             Arms.AxisData at other high orders
+  Polygon.hexagon_block_complete needs HexBlockComparison
   Polygon.rank_complete      needs RankInput
   Polygon.hexagon_complete   needs HexImageComparison
   Polygon.spatial_complete   needs HexImageComparison at six and
@@ -16,14 +19,14 @@ See COVERAGE.md and the output of Audit.lean for the quantified assumptions.
 Lean 4.32.1
 mathlib 520045ab14e26149ee970e2e617ca04b09bde5d6
 Local build used a path override for the cached checkout of the pinned mathlib.
-The distribution uses the portable manifest. Cache and build products are excluded.
+The repository uses a portable manifest. Cache and build products are excluded.
 
-Build passed for 2996 project modules including Polygon.
-CheckMain.lean passed for the three directly quantified examples.
-Audit passed for 2111 selected theorem statements.
+Build passed for 3108 project modules including Polygon.
+CheckMain.lean passed for the four directly quantified examples.
+Audit passed for 2185 selected theorem statements.
 Axiom dependency union = propext, Classical.choice, Quot.sound
 Kernel replay into a mathlib-only environment passed.
-36966 logical declarations were checked. 64 generated executable
+37804 logical declarations were checked. 65 generated executable
 recursion helpers were omitted by Replay.lean.
 
 Independent Python check of the six hexagon blocks passed.
@@ -311,6 +314,151 @@ Polygon.near_hexagon_of_model_comparison {R : Polygon.Body} (hR : Polygon.Regula
   Polygon.Rigidity 6 R ∧ Polygon.Stability 6 R (1 / 6)
 Polygon.near_hexagon_of_truncation {R : Polygon.Body} (hR : Polygon.Regular 6 R)
   (H : Polygon.Transfer.NormalForm.Sectors.HexTruncated ⋯ hR) : Polygon.Rigidity 6 R ∧ Polygon.Stability 6 R (1 / 6)
+
+New wave and block endpoints
+Polygon.block_complete {n : ℕ} {R : Polygon.Body} {b : ℝ} [NeZero n] (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (hb : 0 < b) (hw : ∀ (e : n = 6), Polygon.Transfer.NormalForm.Sectors.HexBlockComparison ⋯ ⋯)
+  (hg : ∀ (h₅ : 5 ≤ n) (h₆ : n ≠ 6), Polygon.Transfer.Shear.Core.Arms.AxisData h₅ h₆ ⋯ hn hR) :
+  Polygon.InverseConclusions n R (4 * n) b
+Polygon.hexagon_block_complete {R : Polygon.Body} {b : ℝ} (hR : Polygon.Regular 6 R) (hb : 0 < b)
+  (hw : Polygon.Transfer.NormalForm.Sectors.HexBlockComparison ⋯ hR) : Polygon.InverseConclusions 6 R 24 b
+Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary {n : ℕ} [NeZero n] {R : Polygon.Body} {hn : 3 ≤ n}
+  {hR : Polygon.Regular n R} {L : ℝ} {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR L}
+  {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} {S : Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)}
+  {w : Y.SlotWord S} {V : Fin (S.degree + 1) → Polygon.Plane}
+  {l : Fin (S.degree + 1) → Polygon.Transfer.NormalForm.Sectors.Beam.Image}
+  (hl :
+    l ∈
+      Polygon.Transfer.NormalForm.Sectors.CornerPlan.sheets (Y.A.edge ∘ w)
+        (Polygon.Transfer.NormalForm.Sectors.elapsed P S) V)
+  (H :
+    (Polygon.Transfer.NormalForm.Sectors.CornerPlan.plan (Y.A.edge ∘ w)
+          (Polygon.Transfer.NormalForm.Sectors.elapsed P S) V hl).Located
+      R)
+  (hv :
+    ¬(Polygon.Transfer.NormalForm.Sectors.CornerPlan.plan (Y.A.edge ∘ w)
+            (Polygon.Transfer.NormalForm.Sectors.elapsed P S) V hl).Varies
+        R)
+  (hi : ∀ (i : Fin (S.degree + 1)), V i ∈ interior R.pts)
+  (hc :
+    (Polygon.Transfer.NormalForm.Sectors.CornerPlan.plan (Y.A.edge ∘ w)
+          (Polygon.Transfer.NormalForm.Sectors.elapsed P S) V hl).cuts.Nonempty)
+  {p : Polygon.Transfer.NormalForm.Sectors.CornerPlan.Samples S.degree} (hp : ∀ (i : Fin (S.degree + 1)), 0 < p i)
+  (x : ↥(Polygon.OrbitMark.space n)) :
+  let A :=
+    Polygon.Transfer.NormalForm.Sectors.CornerPlan.plan (Y.A.edge ∘ w) (Polygon.Transfer.NormalForm.Sectors.elapsed P S)
+      V hl;
+  have J :=
+    Polygon.Transfer.NormalForm.Sectors.CornerPlan.directSet (Y.A.edge ∘ w)
+      (Polygon.Transfer.NormalForm.Sectors.elapsed P S) V;
+  have F := Polygon.Transfer.NormalForm.Sectors.Longitudinal.frame V A.entering ⋯;
+  have m := A.cuts.card;
+  ∃ b D,
+    (∀ (i : Fin (S.degree + 1)), b i ^ 2 = 1) ∧
+      A.Patch b 0 p F D ∧
+        ∃ δ,
+          0 < δ ∧
+            ∃ K,
+              IsCompact K ∧
+                K ∈ nhds ((0, p), 0) ∧
+                  K ⊆ D.g '' D.U ∧
+                    ∀ (Z : Polygon.Transfer.NormalForm.Cone.Slab) (L_1 : Y.SeriesBundle Z S w J)
+                      (C B : Polygon.Transfer.Cutoff) (k : ℕ)
+                      (χ : ℝ → ℝ → Polygon.Transfer.NormalForm.Sectors.CycleSpace S.degree → ℂ)
+                      (a : ℝ × ℝ → Polygon.Transfer.NormalForm.Sectors.CycleSpace S.degree → ℂ),
+                      (∀ q ∈ Polygon.Transfer.NormalForm.Sectors.CornerPlan.slab δ,
+                          ∀ (v : Polygon.Transfer.NormalForm.Sectors.Longitudinal.Variables S.degree),
+                            ContDiffAt ℝ (↑⊤) (fun z => a z.1 (F z.2)) (q, v)) →
+                        (∀ q ∈ Polygon.Transfer.NormalForm.Sectors.CornerPlan.slab δ, tsupport (a q ∘ ⇑F) ⊆ K) →
+                          (∀ᶠ (h : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+                              ∀ s ∈ Set.Icc 0 1,
+                                ∀ (v : Polygon.Transfer.NormalForm.Sectors.CycleSpace S.degree),
+                                  a (h, s) v = χ h s v * Y.rawAmplitude Z S w J L_1 l C B x k h s v) →
+                            Polygon.Hexagon.Packet.Rate (↑m / 2) fun h s =>
+                              (Polygon.Transfer.NormalForm.Sectors.Mesh.slotScale S J h *
+                                  ∫ (v : Polygon.Transfer.NormalForm.Sectors.CycleSpace S.degree),
+                                    χ h s v *
+                                      Y.classicalDensity Z S w V J L_1 l C B
+                                        (Polygon.Transfer.NormalForm.domain hn hR x h s) k (h • s • x) h v) -
+                                Polygon.Transfer.NormalForm.Sectors.Longitudinal.mainTerm m (A.coefficient b F x a s) h
+Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_screen_packet {N : ℕ} [NeZero N] {R : Polygon.Body} {hn : 3 ≤ N}
+  {hR : Polygon.Regular N R} {L : ℝ} {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR L}
+  {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} {S : Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)}
+  {Z : Polygon.Transfer.NormalForm.Cone.Slab} {C D : Polygon.Transfer.Cutoff} (h₅ : 5 ≤ N)
+  (F : Polygon.Transfer.NormalForm.Sectors.Mobile Y Z) (X : ↥(Polygon.OrbitMark.space N))
+  (hz : Polygon.Transfer.NormalForm.Sectors.Confined Y.A P.radius (P.t + P.t) Z) (hc : Polygon.Hexagon.Packet.Away C)
+  (hd : Polygon.Hexagon.Packet.Away D) (i : Fin (S.degree + 1)) {r σ B : ℝ} (hr : 0 < r) (hσ : 0 < σ) (hB : σ ≤ B)
+  (g : SchwartzMap Polygon.Plane ℂ) (m : ℕ) (q : ℝ) :
+  have T := Polygon.Transfer.NormalForm.Sectors.elapsed P S i;
+  ∃ U M,
+    Bornology.IsVonNBounded ℂ U ∧
+      0 ≤ M ∧
+        ∀ᶠ (h : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+          ∀ (hh : 0 < h),
+            ∀ τ ∈ Set.Icc 0 1,
+              let z := h • τ • X;
+              have K := Polygon.OrbitFactor.body hn hR z;
+              ∃ (hF : F.Ready z),
+                ∀ (a : Fin N) (J : ℝ),
+                  T ≤ J →
+                    ∀ (x ξ : Polygon.Plane),
+                      have γ := h ^ Polygon.Transfer.NormalForm.angleExponent m;
+                      (∀ p ∈ K.pts,
+                          r ≤ dist p (Polygon.Transfer.point (a + 1) z) →
+                            (Polygon.Transfer.Shear.Billiard.Angular.angleScreen z a J γ).f p ≠ 1 →
+                              dist p x ≤ √h →
+                                ∀ κ ∈ Set.Icc σ B,
+                                  σ * γ * (1 + ‖ξ‖) / (129 * (1 + B)) ≤
+                                    ‖fderiv ℝ
+                                        (Polygon.Transfer.Shear.Billiard.Angular.phase x ξ
+                                          (Polygon.Transfer.point (a + 1) z) (-κ))
+                                        p‖) ∨
+                        σ / 2 < ‖ξ‖ ∧
+                          ‖ξ‖ ≤ 2 * B ∧
+                            have ρ := min (r / 2) 1 * γ / 64;
+                            ∃ c w p v y e j l,
+                              Polygon.Transfer.Shear.Billiard.Angular.Lift z K x ξ c p v ∧
+                                Polygon.Transfer.Shear.Billiard.PhysicalSweep z K p v T w y e ∧
+                                  Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.diskChart z K p ρ j ∧
+                                    Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.diskChart z K y ρ l ∧
+                                      (∀ (l : List (Fin N)),
+                                          l.length ≤ 1 →
+                                            ∀ (z' : Polygon.Plane),
+                                              dist y z' ≤ r / 2 * γ / 32 →
+                                                ∀ (j : Fin N) (η : ℝ),
+                                                  0 ≤ η →
+                                                    ‖ξ‖ * γ / 32 <
+                                                      ‖fderiv ℝ
+                                                          (Polygon.Transfer.Shear.Billiard.Angular.phase y (‖ξ‖ • e)
+                                                            ((Polygon.Transfer.Shear.Path.iso z l)
+                                                              (Polygon.Transfer.point j z))
+                                                            η)
+                                                          z'‖) ∧
+                                        ∃ β,
+                                          ‖β‖ = 1 ∧
+                                            ∀ (a : Fin Y.A.count),
+                                              ∃ F' ∈ U,
+                                                have u :=
+                                                  Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.view K z c j
+                                                    (Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.packet g hh x
+                                                      ξ);
+                                                have b :=
+                                                  β •
+                                                    (Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.fold
+                                                        (Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.room K) z
+                                                        l)
+                                                      (Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.packet F' hh
+                                                        y (‖ξ‖ • e));
+                                                ‖((F.place z hF).A.m a).multiplier
+                                                          (((F.place z hF).passes Z hc hd K h S i) u) -
+                                                        b‖ ≤
+                                                    M * h ^ q ∧
+                                                  ‖((F.place z hF).A.m a).multiplier
+                                                          ((ContinuousLinearMap.adjoint
+                                                              ((F.place z hF).passes Z hc hd K h S i))
+                                                            (Polygon.Hexagon.Packet.Spectral.Evolution.mirrorWave u)) -
+                                                        Polygon.Hexagon.Packet.Spectral.Evolution.mirrorWave b‖ ≤
+                                                    M * h ^ q
 
 Audited declarations
 Polygon.exists_regular
@@ -2422,5 +2570,79 @@ Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.state_jet_tail
 Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.Windowed.CostAt.source_le
 Polygon.Transfer.Shear.Core.Arms.TruncatedData.catalogs
 Polygon.Transfer.Shear.Core.Arms.AxisData.truncated
+Polygon.word_complete
+Polygon.hexagon_word_complete
+Polygon.block_complete
+Polygon.hexagon_block_complete
+Polygon.near_hexagon_of_word_comparison
+Polygon.near_hexagon_of_block_comparison
+Polygon.Transfer.NormalForm.Sectors.Gram.root_family
+Polygon.Transfer.NormalForm.Sectors.Gram.Square.normal_deriv
+Polygon.Transfer.NormalForm.Sectors.Gram.Square.det_sq
+Polygon.Transfer.NormalForm.Sectors.Gram.Square.inverse
+Polygon.Transfer.NormalForm.Sectors.Gram.Inverse.density
+Polygon.Transfer.NormalForm.Sectors.Gram.Inverse.recenter
+Polygon.Transfer.NormalForm.Sectors.Gram.Inverse.local_patch
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Spaced.exact_form
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Spaced.positive
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Spaced.patch
+Polygon.Transfer.NormalForm.Sectors.Mesh.physical_patch
+Polygon.Transfer.NormalForm.Sectors.Longitudinal.marginal_jets
+Polygon.Transfer.NormalForm.Sectors.Longitudinal.Drift.difference
+Polygon.Transfer.NormalForm.Sectors.Longitudinal.Drift.smooth
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Patch.transport
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Patch.estimates
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Patch.stationary
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Patch.moving
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Patch.axis_smooth
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Patch.frozen
+Polygon.Transfer.NormalForm.Sectors.Mesh.slotPhase_analytic
+Polygon.Transfer.NormalForm.Sectors.Mesh.moving_stationary
+Polygon.Transfer.NormalForm.Sectors.hex_registered_model
+Polygon.Transfer.NormalForm.Sectors.HexCurve.Follows.open_samples
+Polygon.Transfer.NormalForm.Sectors.HexSamples.coverage
+Polygon.Transfer.NormalForm.Sectors.HexSamples.multiplicity
+Polygon.Transfer.NormalForm.Sectors.HexSamples.mass_pos_iff
+Polygon.Transfer.NormalForm.Sectors.HexSamples.witness
+Polygon.Transfer.NormalForm.Sectors.HexModels.BlockRates.words
+Polygon.Transfer.NormalForm.Sectors.HexModels.BlockRates.of_densities
+Polygon.Transfer.NormalForm.Sectors.HexBlockComparison.words
+Polygon.Transfer.NormalForm.Sectors.HexWordComparison.expansion
+Polygon.Transfer.NormalForm.Sectors.HexCurve.Follows.nonexpanding
+Polygon.Transfer.NormalForm.Sectors.HexSamples.perturbation
+Polygon.Transfer.NormalForm.Sectors.hexDensity_bound
+Polygon.Transfer.NormalForm.Sectors.HexSamples.Moving.mass
+Polygon.Transfer.NormalForm.Sectors.HexSamples.Moving.rate
+Polygon.Transfer.NormalForm.Sectors.HexSamples.shifted_rate
+Polygon.Transfer.NormalForm.Sectors.HexModels.BlockRates.of_moving
+Polygon.Transfer.NormalForm.Sectors.Mesh.pass_tube
+Polygon.Transfer.NormalForm.Sectors.Mesh.pass_planar
+Polygon.Transfer.NormalForm.Sectors.Mesh.pass_band_seed
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.retained
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.band_inversion
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.momentum_field
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.tube_jets
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.tube_position
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.band_tube_jets
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.band_tube_position
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.band_tube_velocity
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.band_sweep_view
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.filtered_bounded
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.filtered_truncate
+Polygon.Transfer.NormalForm.Sectors.Mesh.localized_stationary
+Polygon.Transfer.NormalForm.Sectors.CornerPlan.Located.slide_variation
+Polygon.Transfer.NormalForm.Sectors.Mesh.slotPhase_variation
+Polygon.Transfer.NormalForm.Sectors.Mesh.axis_derivative
+Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.band_packet_gap
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.launch_L2
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.signal_tail
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.planar_rapid
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.planar_velocity_rapid
+Polygon.Transfer.NormalForm.Sectors.Mesh.pass_packet
+Polygon.Transfer.NormalForm.Sectors.Mesh.pass_gated_packet
+Polygon.Transfer.NormalForm.Sectors.Mesh.screen_gated_packet
+Polygon.Transfer.NormalForm.Sectors.Mesh.screen_paired_packet
+Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_screen_packet
 Polygon.Transfer.Shear.Spelling.reduced_reduce
 Polygon.Transfer.Shear.Spelling.clean_fixed

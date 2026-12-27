@@ -27,7 +27,10 @@ def main : IO Unit := do
   let goal := `Polygon.inverse_problem
   for endpoint in #[goal, `Polygon.low_complete, `Polygon.triangle_exact_range,
       `Polygon.square_exact_range, `Polygon.joint_corner_counterexample,
-      `Polygon.rank_complete, `Polygon.hexagon_complete, `Polygon.spatial_complete] do
+      `Polygon.rank_complete, `Polygon.hexagon_complete, `Polygon.spatial_complete,
+      `Polygon.block_complete, `Polygon.hexagon_block_complete,
+      `Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary,
+      `Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_screen_packet] do
     unless pending.contains endpoint do throw (IO.userError s!"Missing endpoint {endpoint}")
   IO.println s!"Replaying {pending.size} logical declarations from {modules} modules, excluding {helpers} generated helpers."
   let base ← importModules #[{module := `Mathlib}] {} 0

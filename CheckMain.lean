@@ -46,3 +46,18 @@ example [NeZero n] (hn : 5 ≤ n) (hR : Regular n R) (hb : 0 < b)
 #print axioms Polygon.joint_corner_counterexample
 #print axioms Polygon.spatial_complete
 
+
+-- Conditional hexagon case, with the measured multiplicities proved internally.
+example (hR : Regular 6 R) (hb : 0 < b)
+    (hw : Transfer.NormalForm.Sectors.HexBlockComparison (by decide) hR) :
+    ∃ t : Fin 24 → ℝ, Function.Injective t ∧ (∀ i, t i ∈ Ioo 0 b) ∧
+    ∃ J : ℕ, 0 < J ∧ ∃ r C : ℝ, 0 < r ∧ 0 < C ∧
+    ∀ P K : Body, NGon 6 P → gap P R < r → ∀ δ : ℝ, 0 ≤ δ → δ ≤ r →
+      ((∀ i, |heat P (t i) - heat K (t i)| ≤ δ) ∨
+       (∀ j < J, |eigen P j - eigen K j| ≤ δ)) →
+    ∃ e : Plane ≃ᵢ Plane, hausdorffDist (e '' P.pts) K.pts ≤ C * δ^(1/(6:ℝ)) := by
+  obtain ⟨t,hi,ht,J,hJ,h⟩ := (hexagon_block_complete hR hb hw).2.1
+  exact ⟨t,hi,ht,J,hJ,h _ (by simpa using sharp_exponent (by decide : 5 ≤ 6))⟩
+
+#check Polygon.block_complete
+#print axioms Polygon.hexagon_block_complete

@@ -4,9 +4,9 @@ A Lean 4 formalization in progress, based on Xiyu Hu, [We Can Hear the Shape of 
 
 ## Verified scope
 
-Start with [CheckMain.lean](CheckMain.lean) to see the quantifiers, including the arbitrary convex competitor, without expanding project definitions. Lean checks all three examples directly against the imported results.
+Start with [CheckMain.lean](CheckMain.lean) to see the quantifiers, including the arbitrary convex competitor, without expanding project definitions. Lean checks all four examples directly against the imported results.
 
-The main Lean entry point is [HeatSpectrumTheorem](Polygon/HeatSpectrumTheorem.lean). The reference has unit side length. The first domain is a convex n-gon close to that reference modulo rigid motions. The second domain can be **any planar convex body**, with no closeness assumption for the positive results.
+Start with [HeatSpectrumTheorem](Polygon/HeatSpectrumTheorem.lean) for the unconditional results at low orders and [HeatSpectrumBlocks](Polygon/HeatSpectrumBlocks.lean) for the current conditional theorem in general. The reference has unit side length. The first domain is a convex n-gon close to that reference modulo rigid motions. The second domain can be **any planar convex body**, with no closeness assumption for the positive results.
 
 | Order | Unconditional theorem | Sufficient distinct heat times | Exact positive stability range |
 | --- | --- | --- | --- |
@@ -17,12 +17,18 @@ The main Lean entry point is [HeatSpectrumTheorem](Polygon/HeatSpectrumTheorem.l
 
 **Endpoint failure holds even for pooled data.** [joint_corner_counterexample](Polygon/SharpTruncateHeatEndpoint.lean) supplies two nested bodies arbitrarily close to the reference. For every finite list of positive times, every finite J, and α ≥ (n−2)/(2n), both data discrepancies can be at most d while the gap exceeds C d^α, for arbitrary C > 0 and arbitrarily small positive d. [heat_necessary](Polygon/HeatSpectrumNecessary.lean) combines this with the degree obstruction α ≤ 1/n for heat data alone. The degree obstruction for individual ordered eigenvalues at higher orders is outside this result.
 
-**Orders n ≥ 5 remain conditional.** [rank_complete](Polygon/HeatSpectrumTheorem.lean) gives the full conclusion with 4n times and α = 1/n from `RankInput`. [spatial_complete](Polygon/HeatSpectrumTheorem.lean) states sufficient wave hypotheses for this rank. The table lists the remaining work on this route. The separate theorem for the exactly regular reference is unconditional at every order.
+**Orders n ≥ 5 remain conditional.** [rank_complete](Polygon/HeatSpectrumTheorem.lean) gives the full conclusion with 4n times and α = 1/n from `RankInput`. [block_complete](Polygon/HeatSpectrumBlocks.lean) gives a sufficient pair of spatial estimates for that rank. The theorem for the exactly regular reference is unconditional at every order.
 
 | Orders | Hypothesis in Lean | Remaining construction |
 | --- | --- | --- |
-| 6 | [HexImageComparison](Polygon/OrbitHexWindowExactLocal.lean) | Prove the finite oscillatory integral estimates for each surviving image and the weighted coverage identity for each schedule. |
-| n ≥ 5, n ≠ 6 | [Arms.AxisData](Polygon/HeatSpectrumAxis.lean) | Bound terms with additional visits, construct the coordinate charts with uniform derivative bounds after summing the reflected contributions, and identify the resulting two-dimensional integral with the prescribed circuit weights. |
+| 6 | [HexBlockComparison](Polygon/OrbitHexWindowExactBlocks.lean) | Compare the grouped truncated images with the explicit circuit density times the measured mask integral for each occupied or stationary label. |
+| n ≥ 5, n ≠ 6 | [Arms.AxisData](Polygon/HeatSpectrumAxis.lean) | Prove the bound for extra visits and assemble the leading trace, including charts across walls, the physical amplitudes and the common time and frequency integral. |
+
+### Local wave estimates
+
+* [Mesh.orbit_stationary](Polygon/OrbitGramCoefficient.lean) gives a uniform local stationary phase estimate for an interior stationary sheet with at least one strict corner. The leading term uses the actual polygon variation and the inverse square root of the graph determinant. The theorem specifies where the physical amplitude must have a smooth compactly supported extension.
+* [Mesh.mobile_screen_packet](Polygon/OrbitSpatialForcingMobile.lean) treats one step of the wave propagation along the deformation. Either the screen gives a quantitative lower bound on a phase gradient, or a signed reflected packet approximates the gated evolution and its adjoint with error of arbitrary order. The input profile is fixed. The resulting profiles lie in a bounded Schwartz family.
+* [HexSamples.multiplicity](Polygon/OrbitHexWindowExactWordMass.lean) and [HexBlockComparison.words](Polygon/OrbitHexWindowExactBlocks.lean) account for the signed schedule weights of the 48 hexagon circuits. [hexagon_block_complete](Polygon/HeatSpectrumBlocks.lean) then gives the conditional conclusion with 24 distinct times. The earlier [spatial_complete](Polygon/HeatSpectrumTheorem.lean) and [word_complete](Polygon/HeatSpectrumWords.lean) remain available.
 
 ## Unconditional spectral rigidity
 

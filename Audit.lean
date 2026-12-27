@@ -2515,3 +2515,85 @@ import Polygon
 #print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.Windowed.CostAt.source_le
 #print axioms Polygon.Transfer.Shear.Core.Arms.TruncatedData.catalogs
 #print axioms Polygon.Transfer.Shear.Core.Arms.AxisData.truncated
+
+/-! New local phase, packet and hexagon results. -/
+#print Polygon.Transfer.NormalForm.Sectors.HexBlockComparison
+#check Polygon.word_complete
+#check Polygon.block_complete
+#check Polygon.hexagon_block_complete
+#check Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary
+#check Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_screen_packet
+#print axioms Polygon.word_complete
+#print axioms Polygon.hexagon_word_complete
+#print axioms Polygon.block_complete
+#print axioms Polygon.hexagon_block_complete
+#print axioms Polygon.near_hexagon_of_word_comparison
+#print axioms Polygon.near_hexagon_of_block_comparison
+#print axioms Polygon.Transfer.NormalForm.Sectors.Gram.root_family
+#print axioms Polygon.Transfer.NormalForm.Sectors.Gram.Square.normal_deriv
+#print axioms Polygon.Transfer.NormalForm.Sectors.Gram.Square.det_sq
+#print axioms Polygon.Transfer.NormalForm.Sectors.Gram.Square.inverse
+#print axioms Polygon.Transfer.NormalForm.Sectors.Gram.Inverse.density
+#print axioms Polygon.Transfer.NormalForm.Sectors.Gram.Inverse.recenter
+#print axioms Polygon.Transfer.NormalForm.Sectors.Gram.Inverse.local_patch
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Spaced.exact_form
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Spaced.positive
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Spaced.patch
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.physical_patch
+#print axioms Polygon.Transfer.NormalForm.Sectors.Longitudinal.marginal_jets
+#print axioms Polygon.Transfer.NormalForm.Sectors.Longitudinal.Drift.difference
+#print axioms Polygon.Transfer.NormalForm.Sectors.Longitudinal.Drift.smooth
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Patch.transport
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Patch.estimates
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Patch.stationary
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Patch.moving
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Patch.axis_smooth
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Patch.frozen
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.slotPhase_analytic
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.moving_stationary
+#print axioms Polygon.Transfer.NormalForm.Sectors.hex_registered_model
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexCurve.Follows.open_samples
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.coverage
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.multiplicity
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.mass_pos_iff
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.witness
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexModels.BlockRates.words
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexModels.BlockRates.of_densities
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexBlockComparison.words
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexWordComparison.expansion
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexCurve.Follows.nonexpanding
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.perturbation
+#print axioms Polygon.Transfer.NormalForm.Sectors.hexDensity_bound
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.Moving.mass
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.Moving.rate
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexSamples.shifted_rate
+#print axioms Polygon.Transfer.NormalForm.Sectors.HexModels.BlockRates.of_moving
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.pass_tube
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.pass_planar
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.pass_band_seed
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.retained
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.band_inversion
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.momentum_field
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.tube_jets
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.tube_position
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.band_tube_jets
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.band_tube_position
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.band_tube_velocity
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.band_sweep_view
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.filtered_bounded
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.filtered_truncate
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.localized_stationary
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Located.slide_variation
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.slotPhase_variation
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.axis_derivative
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.band_packet_gap
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.launch_L2
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.signal_tail
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.planar_rapid
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.planar_velocity_rapid
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.pass_packet
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.pass_gated_packet
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.screen_gated_packet
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.screen_paired_packet
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_screen_packet
