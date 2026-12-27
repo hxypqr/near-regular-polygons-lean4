@@ -9,6 +9,38 @@ Eigenvalues are indexed from zero. -/
 open Polygon Metric Set
 variable {n : ℕ} {R : Body} {b : ℝ}
 
+-- All n ≥ 3. The reference polygon is constructed in the proof.
+example (hn : 3 ≤ n) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ P K : Set Plane,
+      IsCompact P → Convex ℝ P → (interior P).Nonempty →
+      (P.extremePoints ℝ).Finite → (P.extremePoints ℝ).ncard = n →
+      (∃ e : Plane ≃ᵢ Plane,
+        hausdorffDist (e '' P) (convexHull ℝ (range (vertex n))) < ε) →
+      IsCompact K → Convex ℝ K → (interior K).Nonempty →
+      (∀ j : ℕ, dirichlet P j = dirichlet K j) →
+      ∃ e : Plane ≃ᵢ Plane, e '' P = K :=
+  hear_near_regular n hn
+
+example (hn : 5 ≤ n) (hR : Regular n R) (hb : 0 < b) :
+    ∃ t : Fin (4*n) → ℝ, Function.Injective t ∧ (∀ i, t i ∈ Ioo 0 b) ∧
+    ∃ J : ℕ, 0 < J ∧ ∃ r C : ℝ, 0 < r ∧ 0 < C ∧
+    ∀ P K : Body, NGon n P → gap P R < r → ∀ δ : ℝ, 0 ≤ δ → δ ≤ r →
+      ((∀ i, |heat P (t i) - heat K (t i)| ≤ δ) ∨
+       (∀ j < J, |eigen P j - eigen K j| ≤ δ)) →
+    ∃ e : Plane ≃ᵢ Plane, hausdorffDist (e '' P.pts) K.pts ≤ C * δ^(1/(n:ℝ)) :=
+  high_fixed hn hR hb
+
+example (hn : 3 ≤ n) (hR : Regular n R) (hb : 0 < b) :
+    ∃ t : Fin (4*n) → ℝ, Function.Injective t ∧ (∀ i, t i ∈ Ioo 0 b) ∧
+      ∀ α, 0 < α → (GlobalConvexHeat n R t α ↔ Exponent n α) ∧
+        (LocalConvexHeat n R t α ↔ Exponent n α) :=
+  all_heat_range hn hR hb
+
+example [NeZero n] (hn : 3 ≤ n) (hR : Regular n R) (h₅ : 5 ≤ n) (h₆ : n ≠ 6)
+    (k : ℕ) (I : Set ℝ) (ho : IsOpen I) (hi : I.Nonempty) (hp : I ⊆ Set.Ioi 0) :
+    Submodule.span ℝ (HeatJetSpan.raw hn hR k '' I) = HeatJetSpan.polynomials n k :=
+  HeatJetSpan.all_degrees hn hR h₅ h₆ k ho hi hp
+
 -- Unconditional. The second domain can be any convex body.
 example (hn : 3 ≤ n) (hl : n ≤ 4) (hR : Regular n R) :
     ∃ ε > 0, ∀ P K, NGon n P → gap P R < ε →

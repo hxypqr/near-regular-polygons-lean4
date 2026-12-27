@@ -2891,3 +2891,71 @@ import Polygon
 #print axioms Polygon.Transfer.Shear.Core.Arms.ScaledData.generation
 #print axioms Polygon.support_complete
 #print axioms Polygon.hexagon_support_complete
+
+-- All orders, without a wave or geometric premise.
+#check Polygon.hear_near_regular
+#check Polygon.all_complete
+#check Polygon.all_rigidity
+#check Polygon.high_fixed
+#check Polygon.hexagon_all_complete
+#check Polygon.all_heat_range
+#check Polygon.all_germs
+#check Polygon.HeatJetSpan.all_degrees
+#check Polygon.Transfer.NormalForm.Sectors.Unfold.hex_all_hits
+#check Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.physical_hits
+#check Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hex_hits
+#check Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hits
+#check Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.realizes
+#check Polygon.Transfer.NormalForm.Sectors.Hit.incidence
+#check Polygon.Transfer.NormalForm.Sectors.Hit.agree
+#check Polygon.Transfer.NormalForm.Sectors.FamilyCurve.Follows.shift_iff
+#check Polygon.Transfer.Shear.Core.Arms.all_hits
+#check Polygon.Transfer.Shear.Core.Arms.all_markings
+#print Polygon.dirichlet
+#print Polygon.Regular
+#print Polygon.vertex
+#print Polygon.InverseConclusions
+#print Polygon.AnalyticGeneration
+#print Polygon.HeatJetSpan.raw
+#print Polygon.Transfer.NormalForm.Sectors.Stage.Separates
+#print Polygon.Transfer.NormalForm.Sectors.Hit.Rigid
+#print axioms Polygon.hear_near_regular
+#print axioms Polygon.all_complete
+#print axioms Polygon.all_rigidity
+#print axioms Polygon.high_fixed
+#print axioms Polygon.hexagon_all_complete
+#print axioms Polygon.all_heat_range
+#print axioms Polygon.all_germs
+#print axioms Polygon.HeatJetSpan.all_degrees
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.hex_all_hits
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.physical_hits
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hex_hits
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hits
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.realizes
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.reads_at
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.active_at
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.fine_general
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.fine_hex
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.models
+#print axioms Polygon.Transfer.NormalForm.Sectors.Unfold.Scan.hex_models
+#print axioms Polygon.Transfer.NormalForm.Sectors.Hit.incidence
+#print axioms Polygon.Transfer.NormalForm.Sectors.Hit.agree
+#print axioms Polygon.Transfer.NormalForm.Sectors.Hit.Rigid.primitive
+#print axioms Polygon.Transfer.NormalForm.Sectors.Hit.Rigid.related
+#print axioms Polygon.Transfer.NormalForm.Sectors.Hit.Rigid.move
+#print axioms Polygon.Transfer.NormalForm.Sectors.Hit.slot_time
+#print axioms Polygon.Transfer.NormalForm.Sectors.Hit.blocks
+#print axioms Polygon.Transfer.NormalForm.Sectors.Stage.resolve_family
+#print axioms Polygon.Transfer.NormalForm.Sectors.Stage.focus
+#print axioms Polygon.Transfer.NormalForm.Sectors.FamilyCurve.Follows.shift_iff
+#print axioms Polygon.Transfer.NormalForm.Sectors.FamilyCurve.Follows.at_arm
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.Seed.hits_at
+#print axioms Polygon.Transfer.NormalForm.Sectors.CornerPlan.Join.sample_fold
+#print axioms Polygon.Transfer.NormalForm.Sectors.Hit.frequent_nonzero
+#print axioms Polygon.Transfer.NormalForm.Sectors.Hit.rigid_general
+#print axioms Polygon.Transfer.NormalForm.Sectors.Hit.rigid_hex
+#print axioms Polygon.Transfer.Shear.Core.Arms.all_hits
+#print axioms Polygon.Transfer.Shear.Core.Arms.all_markings
+#print axioms Polygon.Transfer.Shear.Core.Arms.all_scaled_tests
+#print axioms Polygon.Transfer.detects_all_degrees
+#print axioms Polygon.dirichlet_eq
