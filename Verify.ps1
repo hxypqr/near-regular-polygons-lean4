@@ -19,6 +19,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Quantified conclusion checks failed." }
     & lake @opts env lean "-j$Jobs" Audit.lean
     if ($LASTEXITCODE -ne 0) { throw "Statement or axiom audit failed." }
+    & lake @opts env lean "-j$Jobs" --run Dependencies.lean
+    if ($LASTEXITCODE -ne 0) { throw "Dependency check failed." }
     if ($Replay) {
         & lake @opts env lean "-j$Jobs" --run Replay.lean
         if ($LASTEXITCODE -ne 0) { throw "Kernel replay failed." }

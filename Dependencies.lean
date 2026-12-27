@@ -1,0 +1,57 @@
+import Lean
+/-! Follow project constants through types and proof bodies, including opaque
+proofs. This checks which results are used by a named endpoint. Inspect its
+statement in Audit.lean to see any hypotheses still present. -/
+open Lean
+def main : IO Unit := do
+  initSearchPath (← findSysroot)
+  let p ← importModules #[{module := `Polygon}] {} 0
+  let mut idx : Std.HashMap Name Name := {}
+  for mod in p.header.moduleNames, data in p.header.moduleData do
+    unless (`Polygon).isPrefixOf mod do continue
+    for key in data.constNames do
+      idx := idx.insert key mod
+  let analytic := `Polygon.HeatSample.ae_germs_on
+  let minimal := `Polygon.HeatSample.minimal_card
+  let intrinsic := `Polygon.HeatSample.indecomposable_equiv
+  let band := `Polygon.Transfer.Shear.Core.Arms.AxisAt.band
+  let transfer := `Polygon.HeatJetSpan.moment_zero
+  let perimeter := `Polygon.Sharp.Perimeter.perimeter_coefficient
+  let iterate := `Polygon.Transfer.NormalForm.Sectors.Mesh.course_family_ray
+  let passage := `Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets
+  let uniform := `Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.ProfileDisk.rapid_family
+  let stationary := `Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary
+  let plans : Array (Name × List Name) := #[
+    (`Polygon.triangle_germs, [analytic, minimal, intrinsic]),
+    (`Polygon.square_germs, [analytic, minimal, intrinsic]),
+    (`Polygon.block_germs, [analytic, minimal, intrinsic]),
+    (`Polygon.HeatJetSpan.axis_span_with_constants, [band, transfer]),
+    (`Polygon.Sharp.Perimeter.heat_distinguishes, [perimeter]),
+    (passage, [iterate, uniform]),
+    (`Polygon.block_complete, [])]
+  for (t, required) in plans do
+    unless idx.contains t do throw (IO.userError s!"Unknown target {t}")
+    let mut seen : Std.HashSet Name := {}
+    let mut mods : Std.HashSet Name := {}
+    let mut stack := #[t]
+    repeat
+      if stack.isEmpty then break
+      let n := stack.back!
+      stack := stack.pop
+      if seen.contains n then continue
+      let some mod := idx[n]? | continue
+      seen := seen.insert n
+      mods := mods.insert mod
+      let some ci := p.find? n | continue
+      for c in ci.type.getUsedConstants do
+        if idx.contains c then stack := stack.push c
+      if let some e := ci.value? (allowOpaque := true) then
+        for c in e.getUsedConstants do
+          if idx.contains c then stack := stack.push c
+    IO.println s!"{t}: {seen.size} constants in {mods.size} modules"
+    for key in required do
+      unless seen.contains key do throw (IO.userError s!"No dependency on {key} from {t}")
+      IO.println s!"  uses {key}"
+    if t == `Polygon.block_complete then
+      for key in [passage, stationary] do
+        IO.println s!"  depends on {key} = {seen.contains key}"

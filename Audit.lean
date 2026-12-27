@@ -2597,3 +2597,58 @@ import Polygon
 #print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.screen_gated_packet
 #print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.screen_paired_packet
 #print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_screen_packet
+
+-- Analytic generation, unrestricted Taylor degrees, sharpness and propagation.
+#print Polygon.HeatSample.GeneratesGerms
+#print Polygon.AnalyticGeneration
+#print Polygon.Transfer.Shear.Core.Arms.AxisAt
+#check Polygon.triangle_germs
+#check Polygon.square_germs
+#check Polygon.block_germs
+#check Polygon.HeatJetSpan.axis_span_with_constants
+#check Polygon.Sharp.Perimeter.perimeter_coefficient
+#check Polygon.Sharp.Perimeter.heat_distinguishes
+#check Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets
+#print axioms Polygon.triangle_germs
+#print axioms Polygon.square_germs
+#print axioms Polygon.rank_germs
+#print axioms Polygon.block_germs
+#print axioms Polygon.HeatSample.minimal_card
+#print axioms Polygon.HeatSample.indecomposable_equiv
+#print axioms Polygon.HeatSample.indecomposable_dimension
+#print axioms Polygon.HeatSample.germ_comp
+#print axioms Polygon.HeatSample.ae_full_basis
+#print axioms Polygon.HeatSample.observations_analytic
+#print axioms Polygon.HeatSample.ae_germs
+#print axioms Polygon.HeatSample.ae_germs_on
+#print axioms Polygon.HeatSample.exists_germs_on
+#print axioms Polygon.Sharp.Perimeter.perimeter_coefficient
+#print axioms Polygon.Sharp.Perimeter.perimeter_distinguishes
+#print axioms Polygon.Sharp.Perimeter.perimeter_from_heat
+#print axioms Polygon.Sharp.Perimeter.heat_distinguishes
+#print axioms Polygon.Transfer.Shear.Core.Arms.AxisAt.band
+#print axioms Polygon.Transfer.BandAt.powers
+#print axioms Polygon.HeatJetSpan.span_zero
+#print axioms Polygon.HeatJetSpan.moment_zero
+#print axioms Polygon.HeatJetSpan.open_span
+#print axioms Polygon.HeatJetSpan.span_iff_detects
+#print axioms Polygon.HeatJetSpan.span_of_bands
+#print axioms Polygon.HeatJetSpan.axis_span
+#print axioms Polygon.HeatJetSpan.axis_span_upto
+#print axioms Polygon.HeatJetSpan.axis_span_with_constants
+#print axioms Polygon.Transfer.Shear.Billiard.PhysicalSweep.split
+#print axioms Polygon.Transfer.Shear.Billiard.PhysicalSweep.flat_after
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.ProfileDisk.combineCLM
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.ProfileDisk.rapid_family
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.filtered_bounded_family
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.packetCLM_injective
+#print axioms Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.view_from_fold
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.pass_packet_for
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.pass_family_ray
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.pass_family
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_screen_uniform
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.course_family_ray
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.screen_course
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.adjoint_front
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.retained_course
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets

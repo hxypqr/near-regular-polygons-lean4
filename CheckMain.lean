@@ -61,3 +61,43 @@ example (hR : Regular 6 R) (hb : 0 < b)
 
 #check Polygon.block_complete
 #print axioms Polygon.hexagon_block_complete
+
+open OrbitMark OrbitFactor HeatSample Filter Topology MeasureTheory
+
+-- Almost every triple in a prescribed open positive time set works
+-- simultaneously for all germs. The factor is analytic at the observed data.
+example (hR : Regular 3 R) (I : Set ℝ) (ho : IsOpen I) (hp : I ⊆ Ioi 0) (hi : I.Nonempty) :
+    ∀ᵐ t : Fin 3 → ℝ ∂volume.restrict {t : Fin 3 → ℝ | ∀ i, t i ∈ I},
+      Function.Injective t ∧
+      ∀ f : space 3 → ℝ, AnalyticAt ℝ f 0 →
+        (∀ g, ∀ᶠ x in 𝓝 (0 : space 3), f (action 3 g x) = f x) →
+        ∃ ψ : (Fin 3 → ℝ) → ℝ, AnalyticAt ℝ ψ (fun i => heat (body (by decide) hR 0) (t i)) ∧
+          ∀ᶠ x in 𝓝 (0 : space 3), f x = ψ (fun i => heat (body (by decide) hR x) (t i)) := by
+  filter_upwards [((triangle_germs hR).2.2.2.2 I ho hp hi).1] with t ht
+  exact ⟨ht.1,ht.2.2.2⟩
+
+-- Seven is necessary even when the scalar analytic data can be chosen freely.
+example (hR : Regular 4 R) {k : ℕ} (a : space 4 → Fin k → ℝ) (ha : AnalyticAt ℝ a 0)
+    (hi : ∀ g, ∀ᶠ x in 𝓝 (0 : space 4), a (action 4 g x) = a x)
+    (hg : ∀ f : space 4 → ℝ, AnalyticAt ℝ f 0 →
+      (∀ g, ∀ᶠ x in 𝓝 (0 : space 4), f (action 4 g x) = f x) →
+      ∃ ψ : (Fin k → ℝ) → ℝ, AnalyticAt ℝ ψ (a 0) ∧
+        ∀ᶠ x in 𝓝 (0 : space 4), f x = ψ (a x)) : 7 ≤ k :=
+  (square_germs hR).2.2.2.1 k a ⟨ha,hi,hg⟩
+
+-- The degree k is independent of n. The missing wave estimate is quantified
+-- separately at every positive order through k.
+open Transfer.Shear.Core in
+example [NeZero n] (hn : 3 ≤ n) (hR : Regular n R) (h₅ : 5 ≤ n) (h₆ : n ≠ 6) (k : ℕ)
+    (ha : ∀ d, 0 < d → d ≤ k → Arms.AxisAt h₅ h₆ (Arms.physicalWords_spec h₅) hn hR d)
+    (I : Set ℝ) (ho : IsOpen I) (hi : I.Nonempty) (hp : I ⊆ Ioi 0) (f : space n → ℝ) :
+    f ∈ Submodule.span ℝ ((fun t => Wave.jet k (fun x => heat (body hn hR x) t)) '' I) ↔
+      Grid.Degree k f ∧ ∀ g, f ∘ action n g = f := by
+  change f ∈ Submodule.span ℝ (HeatJetSpan.raw hn hR k '' I) ↔ _
+  rw [HeatJetSpan.axis_span k ha ho hi hp]
+  exact HeatJetSpan.mem_polynomials
+
+#print axioms Polygon.triangle_germs
+#print axioms Polygon.square_germs
+#print axioms Polygon.HeatJetSpan.axis_span
+#print axioms Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets

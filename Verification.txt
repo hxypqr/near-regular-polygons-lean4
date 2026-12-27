@@ -1,12 +1,19 @@
 Lean verification record
 Near-regular polygons, research snapshot, 2026-12-27
 
-Unconditional near-regular results at orders three and four
+Unconditional low-order results and auxiliary estimates within their stated domains
   Polygon.low_complete
+  Polygon.triangle_germs (minimum of three scalar analytic measurements)
+  Polygon.square_germs (minimum of seven scalar analytic measurements)
+  Polygon.Sharp.Perimeter.heat_distinguishes (all orders)
+  Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets (retained ray with chart input)
   Polygon.triangle_exact_range
   Polygon.square_exact_range
   Polygon.joint_corner_counterexample (obstruction at every order)
 Conditional high-order reductions
+  Polygon.block_germs        same wave inputs as Polygon.block_complete
+  Polygon.HeatJetSpan.axis_span requires AxisAt through the requested degree
+                             for n >= 5 other than six
   Polygon.block_complete     needs HexBlockComparison at six and
                              Arms.AxisData at other high orders
   Polygon.hexagon_block_complete needs HexBlockComparison
@@ -21,12 +28,12 @@ mathlib 520045ab14e26149ee970e2e617ca04b09bde5d6
 Local build used a path override for the cached checkout of the pinned mathlib.
 The repository uses a portable manifest. Cache and build products are excluded.
 
-Build passed for 3108 project modules including Polygon.
-CheckMain.lean passed for the four directly quantified examples.
-Audit passed for 2185 selected theorem statements.
+Build passed for 3154 project modules including Polygon.
+CheckMain.lean passed for the seven directly quantified examples.
+Audit passed for 2228 selected theorem statements.
 Axiom dependency union = propext, Classical.choice, Quot.sound
 Kernel replay into a mathlib-only environment passed.
-37804 logical declarations were checked. 65 generated executable
+38162 logical declarations were checked. 65 generated executable
 recursion helpers were omitted by Replay.lean.
 
 Independent Python check of the six hexagon blocks passed.
@@ -459,6 +466,189 @@ Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_screen_packet {N : ℕ} [NeZero 
                                                             (Polygon.Hexagon.Packet.Spectral.Evolution.mirrorWave u)) -
                                                         Polygon.Hexagon.Packet.Spectral.Evolution.mirrorWave b‖ ≤
                                                     M * h ^ q
+
+Additional endpoints
+def Polygon.HeatSample.GeneratesGerms : {n : ℕ} →
+  [NeZero n] → {m : ℕ} → (↥(Polygon.OrbitMark.space n) → Fin m → ℝ) → Prop :=
+fun {n} [NeZero n] {m} a =>
+  AnalyticAt ℝ a 0 ∧
+    (∀ (g : DihedralGroup n),
+        ∀ᶠ (x : ↥(Polygon.OrbitMark.space n)) in nhds 0, a (((Polygon.OrbitMark.action n) g) x) = a x) ∧
+      ∀ (f : ↥(Polygon.OrbitMark.space n) → ℝ),
+        AnalyticAt ℝ f 0 →
+          (∀ (g : DihedralGroup n),
+              ∀ᶠ (x : ↥(Polygon.OrbitMark.space n)) in nhds 0, f (((Polygon.OrbitMark.action n) g) x) = f x) →
+            ∃ ψ, AnalyticAt ℝ ψ (a 0) ∧ ∀ᶠ (x : ↥(Polygon.OrbitMark.space n)) in nhds 0, f x = ψ (a x)
+def Polygon.AnalyticGeneration : {n : ℕ} → [NeZero n] → {R : Polygon.Body} → 3 ≤ n → Polygon.Regular n R → ℕ → Prop :=
+fun {n} [NeZero n] {R} hn hR m =>
+  FiniteDimensional ℝ (Polygon.HeatSample.Indecomposables n) ∧
+    Module.finrank ℝ (Polygon.HeatSample.Indecomposables n) = m ∧
+      m ≤ (3 * n - 3).choose n - 1 ∧
+        (∀ (k : ℕ) (a : ↥(Polygon.OrbitMark.space n) → Fin k → ℝ), Polygon.HeatSample.GeneratesGerms a → m ≤ k) ∧
+          ∀ (I : Set ℝ),
+            IsOpen I →
+              I ⊆ Set.Ioi 0 →
+                I.Nonempty →
+                  (∀ᵐ (t : Fin m → ℝ) ∂MeasureTheory.volume.restrict {t | ∀ (i : Fin m), t i ∈ I},
+                      Function.Injective t ∧
+                        Polygon.HeatSample.GeneratesGerms (Polygon.HeatSample.observations hn hR t)) ∧
+                    ∃ t,
+                      (∀ (i : Fin m), t i ∈ I) ∧
+                        Function.Injective t ∧
+                          Polygon.HeatSample.GeneratesGerms (Polygon.HeatSample.observations hn hR t)
+def Polygon.Transfer.Shear.Core.Arms.AxisAt : {n : ℕ} →
+  [inst : NeZero n] →
+    {K : Polygon.Body} →
+      {W : Bool → Polygon.OrbitMark.Closing.Word ↥(Polygon.OrbitMark.space n)} →
+        5 ≤ n →
+          n ≠ 6 →
+            (∀ (c : Bool), Polygon.Transfer.Shear.Core.Arms.Realized c (W c)) →
+              3 ≤ n → Polygon.Regular n K → ℕ → Prop :=
+fun {n} [NeZero n] {K} {W} h₅ h₆ H hn hK d =>
+  ∀ (T : Polygon.Transfer.Shear.Core.Layout n (4 * (d * n) + 3)),
+    T.chord = Polygon.Transfer.Shear.Core.chordAt n d →
+      (T.start = fun x => 0) →
+        ∀
+          (S :
+            Polygon.Transfer.Shear.Selection n (Polygon.Transfer.Shear.Axis.canonical h₅).available
+              (Fin (4 * (d * n) + 3))),
+          S.F = Polygon.Transfer.Shear.Core.Arms.labels h₅ h₆ hK H T →
+            ∀ {k : ℕ} (O : Fin k → Polygon.Transfer.Shear.Order n (4 * (d * n) + 3) (Fin (4 * (d * n) + 3)))
+              (hk : 0 < k) (hg : ∀ (i : Fin k), (O i).legal S.F),
+              Polygon.Transfer.Shear.Core.Complete S.F O →
+                ∀ (a : Polygon.Transfer.Shear.IsolatedWindow h₅ hK S O),
+                  Polygon.Transfer.NormalForm.Sectors.AxisEstimates hn hK
+                    (Polygon.Transfer.Shear.Order.family O S h₅ ⋯ hk hg)
+Polygon.triangle_germs {R : Polygon.Body} (hR : Polygon.Regular 3 R) : Polygon.AnalyticGeneration ⋯ hR 3
+Polygon.square_germs {R : Polygon.Body} (hR : Polygon.Regular 4 R) : Polygon.AnalyticGeneration ⋯ hR 7
+Polygon.block_germs {n : ℕ} [NeZero n] {R : Polygon.Body} (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  (hw : ∀ (e : n = 6), Polygon.Transfer.NormalForm.Sectors.HexBlockComparison ⋯ ⋯)
+  (hg : ∀ (h₅ : 5 ≤ n) (h₆ : n ≠ 6), Polygon.Transfer.Shear.Core.Arms.AxisData h₅ h₆ ⋯ hn hR) :
+  Polygon.AnalyticGeneration hn hR (Module.finrank ℝ (Polygon.HeatSample.Indecomposables n))
+Polygon.HeatJetSpan.axis_span_with_constants {n : ℕ} [NeZero n] {R : Polygon.Body} {I : Set ℝ} {hn : 3 ≤ n}
+  {hR : Polygon.Regular n R} {h₅ : 5 ≤ n} {h₆ : n ≠ 6}
+  {W : Bool → Polygon.OrbitMark.Closing.Word ↥(Polygon.OrbitMark.space n)}
+  {H : ∀ (c : Bool), Polygon.Transfer.Shear.Core.Arms.Realized c (W c)} (k : ℕ)
+  (ha : ∀ (d : ℕ), 0 < d → d ≤ k → Polygon.Transfer.Shear.Core.Arms.AxisAt h₅ h₆ H hn hR d) (ho : IsOpen I)
+  (hi : I.Nonempty) (hp : I ⊆ Set.Ioi 0) :
+  Submodule.span ℝ (Polygon.HeatJetSpan.raw hn hR k '' I) ⊔ ℝ ∙ 1 = Polygon.HeatJetSpan.polynomials n k
+Polygon.Sharp.Perimeter.perimeter_coefficient {n : ℕ} [NeZero n] {R : Polygon.Body} (hn : 3 ≤ n)
+  (hR : Polygon.Regular n R) :
+  Polygon.Wave.coeff (Polygon.perimeter ∘ Polygon.OrbitFactor.path hn hR (Polygon.Sharp.Perimeter.direction hn 1)) n -
+      Polygon.Wave.coeff
+        (Polygon.perimeter ∘
+          Polygon.OrbitFactor.path hn hR (Polygon.Sharp.Perimeter.direction hn (Polygon.Sharp.Perimeter.half n)))
+        n =
+    -4 * ↑n * Ring.choose (1 / 2) n * (2 * Real.cos (Real.pi / ↑n)) ^ n
+Polygon.Sharp.Perimeter.heat_distinguishes {n : ℕ} [NeZero n] {R : Polygon.Body} (hn : 3 ≤ n) (hR : Polygon.Regular n R)
+  {b : ℝ} (hb : 0 < b) :
+  ∃ t ∈ Set.Ioo 0 b,
+    Polygon.Wave.coeff
+        (fun s => Polygon.heat (Polygon.OrbitFactor.path hn hR (Polygon.Sharp.Perimeter.direction hn 1) s) t) n ≠
+      Polygon.Wave.coeff
+        (fun s =>
+          Polygon.heat
+            (Polygon.OrbitFactor.path hn hR (Polygon.Sharp.Perimeter.direction hn (Polygon.Sharp.Perimeter.half n)) s)
+            t)
+        n
+Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets {N : ℕ} [NeZero N] {R : Polygon.Body} {hn : 3 ≤ N}
+  {hR : Polygon.Regular N R} {L : ℝ} {P : Polygon.Transfer.NormalForm.Sectors.Subdivision hn hR L}
+  {Y : Polygon.Transfer.NormalForm.Sectors.Mesh P} {S : Polygon.Hexagon.Packet.Spectral.Window.Schedule (P.n + 1)}
+  {Z : Polygon.Transfer.NormalForm.Cone.Slab} {C D : Polygon.Transfer.Cutoff} {k : ℕ} [NeZero k]
+  {A : Finset (Fin (S.degree + 1))} (h₅ : 5 ≤ N) (F : Polygon.Transfer.NormalForm.Sectors.Mobile Y Z)
+  (X : ↥(Polygon.OrbitMark.space N)) (hz : Polygon.Transfer.NormalForm.Sectors.Confined Y.A P.radius (P.t + P.t) Z)
+  (hc : Polygon.Hexagon.Packet.Away C) (hd : Polygon.Hexagon.Packet.Away D) (ha : A.card = k) (hs : ∀ j ∈ A, j + 1 ∉ A)
+  (i : Fin k) {r σ B : ℝ} (hr : 0 < r) (hσ : 0 < σ) {V : Set (SchwartzMap Polygon.Plane ℂ)}
+  (hV : Bornology.IsVonNBounded ℂ V) (m : ℕ) (q : ℝ) :
+  have T := Polygon.Transfer.NormalForm.Sectors.CutOrder.passage ha (Polygon.Transfer.NormalForm.Sectors.elapsed P S) i;
+  ∃ U M,
+    Bornology.IsVonNBounded ℂ U ∧
+      0 ≤ M ∧
+        ∀ᶠ (h : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+          ∀ (hh : 0 < h),
+            ∀ g ∈ V,
+              ∀ τ ∈ Set.Icc 0 1,
+                have z := h • τ • X;
+                have K := Polygon.OrbitFactor.body hn hR z;
+                ∃ (hF : F.Ready z),
+                  ∀ (x ξ : Polygon.Plane),
+                    Polygon.Transfer.NormalForm.Sectors.Coherent.Retained z K r
+                        (h ^ Polygon.Transfer.NormalForm.angleExponent m) T σ B x ξ →
+                      have γ := h ^ Polygon.Transfer.NormalForm.angleExponent m;
+                      have ρ := min (r / 2) 1 * γ / 64;
+                      ∃ c w p v y e j l,
+                        Polygon.Transfer.Shear.Billiard.Angular.Lift z K x ξ c p v ∧
+                          Polygon.Transfer.Shear.Billiard.PhysicalSweep z K p v T w y e ∧
+                            Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.diskChart z K p ρ j ∧
+                              Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.diskChart z K y ρ l ∧
+                                (∀ (l : List (Fin N)),
+                                    l.length ≤ 1 →
+                                      ∀ (z' : Polygon.Plane),
+                                        dist y z' ≤ r / 2 * γ / 32 →
+                                          ∀ (j : Fin N) (η : ℝ),
+                                            0 ≤ η →
+                                              ‖ξ‖ * γ / 32 <
+                                                ‖fderiv ℝ
+                                                    (Polygon.Transfer.Shear.Billiard.Angular.phase y (‖ξ‖ • e)
+                                                      ((Polygon.Transfer.Shear.Path.iso z l)
+                                                        (Polygon.Transfer.point j z))
+                                                      η)
+                                                    z'‖) ∧
+                                  ∀ (a : (F.place z hF).SlotWord S),
+                                    have mask := (F.place z hF).gates S a;
+                                    have P₀ := (F.place z hF).passes Z hc hd K h S;
+                                    have u :=
+                                      Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.view K z c j
+                                        (Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.packet g hh x ξ);
+                                    have out := fun β f =>
+                                      β •
+                                        (Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.fold
+                                            (Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.room K) z l)
+                                          (Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.packet f hh y (‖ξ‖ • e));
+                                    (∃ β,
+                                        ‖β‖ = 1 ∧
+                                          ∃ f ∈ U,
+                                            ‖(Polygon.Transfer.NormalForm.Sectors.CutOrder.follow ha
+                                                        (Polygon.Transfer.NormalForm.Sectors.CutOrder.back mask P₀)
+                                                        i).prod
+                                                    u -
+                                                  out β f‖ ≤
+                                              M * h ^ q) ∧
+                                      ∃ β,
+                                        ‖β‖ = 1 ∧
+                                          ∃ f ∈ U,
+                                            ‖(ContinuousLinearMap.adjoint
+                                                      (Polygon.Transfer.NormalForm.Sectors.CutOrder.follow ha
+                                                          (Polygon.Transfer.NormalForm.Sectors.CutOrder.front mask P₀)
+                                                          i).prod)
+                                                    (Polygon.Hexagon.Packet.Spectral.Evolution.mirrorWave u) -
+                                                  Polygon.Hexagon.Packet.Spectral.Evolution.mirrorWave (out β f)‖ ≤
+                                              M * h ^ q
+
+Transitive dependency checks
+Polygon.triangle_germs: 7772 constants in 735 modules
+  uses Polygon.HeatSample.ae_germs_on
+  uses Polygon.HeatSample.minimal_card
+  uses Polygon.HeatSample.indecomposable_equiv
+Polygon.square_germs: 5535 constants in 545 modules
+  uses Polygon.HeatSample.ae_germs_on
+  uses Polygon.HeatSample.minimal_card
+  uses Polygon.HeatSample.indecomposable_equiv
+Polygon.block_germs: 17060 constants in 1822 modules
+  uses Polygon.HeatSample.ae_germs_on
+  uses Polygon.HeatSample.minimal_card
+  uses Polygon.HeatSample.indecomposable_equiv
+Polygon.HeatJetSpan.axis_span_with_constants: 11289 constants in 1367 modules
+  uses Polygon.Transfer.Shear.Core.Arms.AxisAt.band
+  uses Polygon.HeatJetSpan.moment_zero
+Polygon.Sharp.Perimeter.heat_distinguishes: 3062 constants in 330 modules
+  uses Polygon.Sharp.Perimeter.perimeter_coefficient
+Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets: 1961 constants in 319 modules
+  uses Polygon.Transfer.NormalForm.Sectors.Mesh.course_family_ray
+  uses Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.ProfileDisk.rapid_family
+Polygon.block_complete: 21546 constants in 2332 modules
+  depends on Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets = false
+  depends on Polygon.Transfer.NormalForm.Sectors.Mesh.orbit_stationary = false
 
 Audited declarations
 Polygon.exists_regular
@@ -2644,5 +2834,48 @@ Polygon.Transfer.NormalForm.Sectors.Mesh.pass_gated_packet
 Polygon.Transfer.NormalForm.Sectors.Mesh.screen_gated_packet
 Polygon.Transfer.NormalForm.Sectors.Mesh.screen_paired_packet
 Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_screen_packet
+Polygon.triangle_germs
+Polygon.square_germs
+Polygon.rank_germs
+Polygon.block_germs
+Polygon.HeatSample.minimal_card
+Polygon.HeatSample.indecomposable_equiv
+Polygon.HeatSample.indecomposable_dimension
+Polygon.HeatSample.germ_comp
+Polygon.HeatSample.ae_full_basis
+Polygon.HeatSample.observations_analytic
+Polygon.HeatSample.ae_germs
+Polygon.HeatSample.ae_germs_on
+Polygon.HeatSample.exists_germs_on
+Polygon.Sharp.Perimeter.perimeter_coefficient
+Polygon.Sharp.Perimeter.perimeter_distinguishes
+Polygon.Sharp.Perimeter.perimeter_from_heat
+Polygon.Sharp.Perimeter.heat_distinguishes
+Polygon.Transfer.Shear.Core.Arms.AxisAt.band
+Polygon.Transfer.BandAt.powers
+Polygon.HeatJetSpan.span_zero
+Polygon.HeatJetSpan.moment_zero
+Polygon.HeatJetSpan.open_span
+Polygon.HeatJetSpan.span_iff_detects
+Polygon.HeatJetSpan.span_of_bands
+Polygon.HeatJetSpan.axis_span
+Polygon.HeatJetSpan.axis_span_upto
+Polygon.HeatJetSpan.axis_span_with_constants
+Polygon.Transfer.Shear.Billiard.PhysicalSweep.split
+Polygon.Transfer.Shear.Billiard.PhysicalSweep.flat_after
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.ProfileDisk.combineCLM
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.ProfileDisk.rapid_family
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.filtered_bounded_family
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.packetCLM_injective
+Polygon.Transfer.NormalForm.Sectors.Coherent.Moving.view_from_fold
+Polygon.Transfer.NormalForm.Sectors.Mesh.pass_packet_for
+Polygon.Transfer.NormalForm.Sectors.Mesh.pass_family_ray
+Polygon.Transfer.NormalForm.Sectors.Mesh.pass_family
+Polygon.Transfer.NormalForm.Sectors.Mesh.mobile_screen_uniform
+Polygon.Transfer.NormalForm.Sectors.Mesh.course_family_ray
+Polygon.Transfer.NormalForm.Sectors.Mesh.screen_course
+Polygon.Transfer.NormalForm.Sectors.Mesh.adjoint_front
+Polygon.Transfer.NormalForm.Sectors.Mesh.retained_course
+Polygon.Transfer.NormalForm.Sectors.Mesh.passage_packets
 Polygon.Transfer.Shear.Spelling.reduced_reduce
 Polygon.Transfer.Shear.Spelling.clean_fixed
